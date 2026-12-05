@@ -1,0 +1,48 @@
+name: Report a problem
+description: A broken, suspicious or pirated link, or wrong info about a game or tool
+title: "[Report] "
+labels: ["report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for letting us know! Reports about pirated or harmful links are handled first.
+        The list comes from the community spreadsheet, so a fix may also be needed there.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: Exactly as shown on the site
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Page
+      options:
+        - Game
+        - Tool
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What's wrong?
+      options:
+        - A link leads to pirated or illegal content
+        - A link looks suspicious or harmful (malware, scam…)
+        - A link is broken
+        - Wrong information (status, tags, score…)
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Which link?
+      description: Optional. Paste the link, or write which button (e.g. "Downloads → GitHub Releases")
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Optional, anything that helps

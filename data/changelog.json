@@ -1,0 +1,28 @@
+[
+    {
+        "id": "2026-12-big-update",
+        "date": "2026-12-05",
+        "title": "Tags, Metascores and your own lists",
+        "items": [
+            "<b>Tags</b> on every game: platform, genre, series and style (roguelike, metroidvania, recompiled…). Filter with the <b>Tags</b> button, or just type a tag in the search box.",
+            "Tags can be voted: ▲ if a tag fits, ▼ if it doesn't, or suggest a missing one. Enough votes change them for everyone.",
+            "<b>Filters can be combined</b>: press more than one, press again to remove it, <b>All</b> clears them.",
+            "<b>Metascore</b> on games that have one, and a new <b>By Metascore</b> sort.",
+            "<b>To play</b> and <b>Played</b> buttons next to favourites, with their own filters. <b>To Play First</b> in the sort menu puts your list on top.",
+            "<b>Random game</b>: the dice next to the sort menu opens a random game from the ones shown, so it works with any filter.",
+            "<b>Copy link</b> in a game's popup gives you a link that opens that game directly. Handy for Discord.",
+            "<b>Report a problem</b> in a game's popup, for broken, suspicious or pirated links.",
+            "Your Discord display name now shows up top when you log in."
+        ]
+    },
+    {
+        "id": "2026-11-new-home",
+        "date": "2026-11-20",
+        "title": "New home",
+        "items": [
+            "The site now lives at <b>archipelagolibrary.com</b>. Old links still work.",
+            "Login, favourites, votes and the online counter moved to a new backend. If you were logged in, log in once more. Votes started again from zero.",
+            "Found a wrong or missing cover? Open the game and click <b>Suggest a better cover or banner</b>."
+        ]
+    }
+]

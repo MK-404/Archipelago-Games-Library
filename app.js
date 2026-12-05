@@ -19,8 +19,17 @@ let showAdultContent = false;
 let currentUser = null;
 let userFavorites = [];
 let userVotes = [];
+let userToPlay = [];
+let userPlayed = [];
+let tagScores = {};      // community votes: { game: { tag: net score } }
+let myTagVotes = {};     // this user's votes: { game: { tag: 1 | -1 } }
+let activeTags = new Set();
+// a tag RAWG/the build didn't give needs this many net votes to show; a given tag hides at this score
+const TAG_SHOW = 2, TAG_HIDE = -3;   // a suggested tag shows at +2, a tag from RAWG goes away at -3
+const TAG_GROUPS = [['platform', 'Platform'], ['genre', 'Genre'], ['series', 'Series'], ['style', 'Style & more']];
+let TAG_KIND = new Map(); // tag → group, built from the data
 let voteCounts = {};
-let activeFilter = 'all';
+let activeFilters = new Set();   // chips pressed together; empty = All
 let modalGame = null;
 
 // DOM Elements
@@ -75,6 +84,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     handleSearch();
     UI.enableCardTilt(gamesGrid);
+    openGameFromHash();
+    window.addEventListener('hashchange', openGameFromHash);
+
+    $('randomBtn').addEventListener('click', openRandomGame);
+    $('tagFilterBtn').addEventListener('click', toggleTagPanel);
+    $('tagPanel').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-tag]');
+        if (b) toggleTag(b.dataset.tag);
+        else if (e.target.closest('.tag-clear')) { activeTags.clear(); handleSearch(); }
+    });
+    $('modalTags').addEventListener('click', handleModalTagClick);
+    $('modalTags').addEventListener('change', (e) => {
+        if (e.target.id !== 'tagAdd' || !e.target.value) return;
+        if (!currentUser) { askLogin(); e.target.value = ''; return; }
+        voteTag(modalGame.name, e.target.value, 1);
+    });
 
     searchInput.addEventListener('input', () => {
         searchBox.classList.toggle('has-value', searchInput.value !== '');
@@ -90,9 +115,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     sortSelect.addEventListener('change', handleSearch);
 
     filterChips.addEventListener('click', (e) => {
-        const chip = e.target.closest('.chip');
+        const chip = e.target.closest('.chip[data-filter]');
         if (!chip) return;
-        setFilter(chip.dataset.filter);
+        toggleFilter(chip.dataset.filter);
     });
 
     gamesGrid.addEventListener('click', handleGridClick);
@@ -125,6 +150,7 @@ async function loadGamesData() {
 
     const data = await response.json();
     allGames = data.games;
+    buildTagKinds();
     $('navGameCount').textContent = allGames.length;
     $('adultCount').textContent = `${allGames.filter(isAfterDark).length} games`;
 
@@ -240,6 +266,20 @@ function sortGames(games, sortOption) {
         case 'date-oldest':
             sorted.sort((a, b) => byDate(a) - byDate(b));
             break;
+        case 'toplay': {
+            // the user's "to play" games first (favourites among them on top, then in the order they were added),
+            // then everything else in the default order
+            const rank = (g) => {
+                const i = currentUser ? userToPlay.indexOf(g.name) : -1;
+                if (i < 0) return Infinity;
+                return userFavorites.includes(g.name) ? i - userToPlay.length : i;
+            };
+            return sortGames(games, 'default').sort((a, b) => (rank(a) - rank(b)) || 0);
+        }
+        case 'metascore':
+            // scored games best first, the rest alphabetically after them
+            sorted.sort((a, b) => ((b.metascore || 0) - (a.metascore || 0)) || a.name.localeCompare(b.name));
+            break;
         case 'votes':
             sorted.sort((a, b) => {
                 const diff = (voteCounts[gameKey(b.name)] || 0) - (voteCounts[gameKey(a.name)] || 0);
@@ -254,22 +294,36 @@ function matchesFilter(game, filter) {
     if (filter === 'all') return true;
     if (filter === 'core') return game.prStatus === 'Core';
     if (filter === 'favorites') return userFavorites.includes(game.name);
+    if (filter === 'toplay') return userToPlay.includes(game.name);
+    if (filter === 'played') return userPlayed.includes(game.name);
     return (game.stability || game.status) === filter;
 }
 
-function setFilter(filter) {
-    activeFilter = filter;
-    filterChips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.filter === filter)));
+// Chips stack: a game must pass every pressed chip. The statuses are the exception: a game has only one,
+// so Stable + Unstable means "stable or unstable". All clears everything.
+const STATUS_FILTERS = ['Stable', 'Unstable', 'Broken on Main'];
+function passesFilters(game) {
+    const statuses = [...activeFilters].filter(f => STATUS_FILTERS.includes(f));
+    if (statuses.length && !statuses.some(f => matchesFilter(game, f))) return false;
+    return [...activeFilters].every(f => STATUS_FILTERS.includes(f) || matchesFilter(game, f));
+}
+
+function toggleFilter(filter) {
+    if (filter === 'all') activeFilters.clear();
+    else if (activeFilters.has(filter)) activeFilters.delete(filter);
+    else activeFilters.add(filter);
+    filterChips.querySelectorAll('.chip[data-filter]').forEach(c => c.setAttribute('aria-pressed',
+        String(c.dataset.filter === 'all' ? activeFilters.size === 0 : activeFilters.has(c.dataset.filter))));
     handleSearch();
 }
 
 function updateChipCounts(visible) {
-    filterChips.querySelectorAll('.chip').forEach(chip => {
+    filterChips.querySelectorAll('.chip[data-filter]').forEach(chip => {
         chip.querySelector('.chip-count').textContent = visible.filter(g => matchesFilter(g, chip.dataset.filter)).length;
     });
-    const favChip = filterChips.querySelector('[data-filter="favorites"]');
-    favChip.classList.toggle('hidden', !currentUser);
-    if (!currentUser && activeFilter === 'favorites') setFilter('all');
+    // the personal lists only exist when logged in
+    for (const f of ['favorites', 'toplay', 'played']) filterChips.querySelector(`[data-filter="${f}"]`).classList.toggle('hidden', !currentUser);
+    if (!currentUser) for (const f of ['favorites', 'toplay', 'played']) if (activeFilters.has(f)) toggleFilter(f);
 }
 
 function normalizeText(text) {
@@ -281,8 +335,13 @@ function handleSearch() {
     const visible = allGames.filter(game => showAdultContent || !isAfterDark(game));
     updateChipCounts(visible);
 
+    // the search box also finds tags: "roguelike", "ps2", "sonic"…
+    const matchesQuery = (game) => normalizeText(game.name).includes(query)
+        || gameTags(game).some(t => { const n = normalizeText(t); return n === query || (query.length >= 3 && n.startsWith(query)); });
     const filtered = visible.filter(game =>
-        (!query || normalizeText(game.name).includes(query)) && matchesFilter(game, activeFilter));
+        (!query || matchesQuery(game)) && passesFilters(game)
+        && [...activeTags].every(t => gameTags(game).includes(t)));
+    renderTagPanel(visible);
 
     displayedGames = sortGames(filtered, sortSelect.value);
     const count = displayedGames.length;
@@ -297,6 +356,9 @@ function renderGames() {
     }
     gamesGrid.innerHTML = displayedGames.map((game, index) => UI.gameCardHTML(game, {
         favorited: currentUser && userFavorites.includes(game.name),
+        toplay: currentUser && userToPlay.includes(game.name),
+        played: currentUser && userPlayed.includes(game.name),
+        showScore: sortSelect.value === 'metascore',   // the score on the cover only while sorting by it
         voted: currentUser && userVotes.includes(game.name),
         votes: voteCounts[gameKey(game.name)] || 0,
         coreIcon: CORE_ICON,
@@ -323,7 +385,8 @@ function renderEmptyState() {
         searchInput.value = '';
         searchBox.classList.remove('has-value');
         sortSelect.value = 'default';
-        setFilter('all');
+        activeTags.clear();
+        toggleFilter('all');   // All + Sort By, nothing else pressed
     });
 }
 
@@ -343,7 +406,7 @@ function showToast(html, ms = 3200) {
 }
 
 function askLogin() {
-    showToast('Log in with Discord to vote and save favourites <button class="discord-login-btn" type="button"><img class="discord-icon" src="icons/discord-logo.png" alt="">Login</button>');
+    showToast('Log in with Discord to vote, save favourites and keep a to-play list <button class="discord-login-btn" type="button"><img class="discord-icon" src="icons/discord-logo.png" alt="">Login</button>');
 }
 
 function handleGridClick(e) {
@@ -356,6 +419,18 @@ function handleGridClick(e) {
         e.stopPropagation();
         if (!currentUser) { askLogin(); return; }
         toggleFavorite(game.name);
+        return;
+    }
+    if (e.target.closest('.played-btn')) {
+        e.stopPropagation();
+        if (!currentUser) { askLogin(); return; }
+        togglePlayed(game.name);
+        return;
+    }
+    if (e.target.closest('.toplay-btn')) {
+        e.stopPropagation();
+        if (!currentUser) { askLogin(); return; }
+        toggleToPlay(game.name);
         return;
     }
     if (e.target.closest('.thumbs-btn')) {
@@ -407,7 +482,6 @@ function openGameModal(game) {
     }
     $('modalNew').classList.toggle('hidden', !isGameNew(game));
     $('modalAdult').classList.toggle('hidden', !isAfterDark(game));
-    $('modalAdded').textContent = game.addedDate ? 'Added ' + fmtDate(game.addedDate) : '';
 
     const banner = $('modalBanner');
     banner.classList.remove('is-default', 'no-banner');
@@ -421,6 +495,16 @@ function openGameModal(game) {
     UI.fillAiDisclosure($('factAiRow'), $('factAiNote'), game.disclosures);
     const isDefault = p => !p || p.endsWith('_default.png');
     UI.fillArtworkLink($('artworkLink'), game.name, 'Game', isDefault(game.coverPath) || isDefault(game.bannerPath));
+    UI.fillReportLink($('reportLink'), game.name, 'Game');
+    // Metascore always shown in the popup ("—" when there's none)
+    $('factScore').textContent = game.metascore || '—';
+    $('factScore').className = 'metascore-inline ' + (game.metascore ? UI.metascoreClass(game.metascore) : 'ms-none');
+    $('factPlatformsRow').hidden = !(game.platforms || []).length;
+    $('factPlatforms').textContent = (game.platforms || []).join(', ');
+    $('rawgCredit').hidden = !game.metascore && !(game.platforms || []).length;
+    renderModalTags();
+    // shareable address: archipelagolibrary.com/#game=Celeste
+    if (location.hash !== gameHash(game.name)) history.replaceState(null, '', location.pathname + location.search + gameHash(game.name));
 
     const downloads = renderLinkSection('modalLinksSection', 'modalLinks', game.links, true);
     renderLinkSection('modalSetupSection', 'modalSetup', game.setupGuides, false);
@@ -442,10 +526,20 @@ function syncModalActions() {
     if (!modalGame) return;
     const fav = !!currentUser && userFavorites.includes(modalGame.name);
     const voted = !!currentUser && userVotes.includes(modalGame.name);
+    const toplay = !!currentUser && userToPlay.includes(modalGame.name);
+    const played = !!currentUser && userPlayed.includes(modalGame.name);
+    gameModal.querySelectorAll('.modal-action.played-btn').forEach(b => {
+        b.classList.toggle('active', played);
+        b.setAttribute('aria-pressed', String(played));
+    });
     const votes = voteCounts[gameKey(modalGame.name)] || 0;
     gameModal.querySelectorAll('.modal-action.star-btn').forEach(b => {
         b.classList.toggle('favorited', fav);
         b.setAttribute('aria-pressed', String(fav));
+    });
+    gameModal.querySelectorAll('.modal-action.toplay-btn').forEach(b => {
+        b.classList.toggle('active', toplay);
+        b.setAttribute('aria-pressed', String(toplay));
     });
     gameModal.querySelectorAll('.modal-action.thumbs-btn').forEach(b => {
         b.classList.toggle('voted', voted);
@@ -457,14 +551,18 @@ function syncModalActions() {
 function handleModalActionClick(e) {
     const btn = e.target.closest('.modal-action');
     if (!btn || !modalGame) return;
+    if (btn.classList.contains('share-btn')) { copyGameLink(modalGame.name); return; }
     if (!currentUser) { askLogin(); return; }
     if (btn.classList.contains('star-btn')) toggleFavorite(modalGame.name);
+    else if (btn.classList.contains('toplay-btn')) toggleToPlay(modalGame.name);
+    else if (btn.classList.contains('played-btn')) togglePlayed(modalGame.name);
     else toggleVote(modalGame.name);
 }
 
 function closeModal() {
     closeOverlay(gameModal);
     modalGame = null;
+    if (location.hash.startsWith('#game=')) history.replaceState(null, '', location.pathname + location.search);
 }
 
 // =====================
@@ -478,8 +576,9 @@ function initAuth() {
         const username = params.get('username');
         const avatar = params.get('avatar');
         const token = params.get('token');
+        const displayName = params.get('display_name') || username;
         if (id && username && token) {
-            localStorage.setItem('discord_user', JSON.stringify({ id, username, avatar, token }));
+            localStorage.setItem('discord_user', JSON.stringify({ id, username, displayName, avatar, token }));
             history.replaceState(null, '', window.location.pathname + window.location.search);
         }
     }
@@ -505,7 +604,8 @@ function initAuthUI() {
     if (currentUser) {
         loginBtn.style.display = 'none';
         userInfo.style.display = 'flex';
-        $('user-name').textContent = currentUser.username;
+        // Discord display name; logins from before it was saved fall back to the username
+        $('user-name').textContent = currentUser.displayName || currentUser.username;
         $('user-avatar').src = currentUser.avatar
             ? `https://cdn.discordapp.com/avatars/${currentUser.id}/${currentUser.avatar}.png?size=64`
             : `https://cdn.discordapp.com/embed/avatars/${parseInt(currentUser.id) % 6}.png`;
@@ -522,6 +622,9 @@ function logout() {
     currentUser = null;
     userFavorites = [];
     userVotes = [];
+    userToPlay = [];
+    userPlayed = [];
+    myTagVotes = {};
     initAuthUI();
     handleSearch();
 }
@@ -567,13 +670,15 @@ async function api(path, options = {}) {
     if (currentUser) headers.Authorization = 'Bearer ' + currentUser.token;
     const res = await fetch(WORKER_URL + path, { ...options, headers });
     if (res.status === 401 && currentUser) { logout(); askLogin(); throw new Error('unauthorized'); }
-    if (!res.ok) throw new Error(`${path} → ${res.status}`);
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `${path} → ${res.status}`);
     return res.json();
 }
 
 async function loadVoteCounts() {
     try {
-        voteCounts = (await api('/api/votes')).counts || {};
+        const data = await api('/api/votes');
+        voteCounts = data.counts || {};
+        tagScores = data.tags || {};
     } catch (e) {
         console.warn('Failed to load vote counts:', e.message);
     }
@@ -584,6 +689,9 @@ async function loadUserData() {
         const data = await api('/api/me');
         userFavorites = data.favorites || [];
         userVotes = data.votes || [];
+        userToPlay = data.toplay || [];
+        userPlayed = data.played || [];
+        myTagVotes = data.tagVotes || {};
     } catch (e) {
         console.warn('Failed to load user data:', e.message);
     }
@@ -595,6 +703,11 @@ function updateCard(gameName) {
     if (card) {
         const fav = userFavorites.includes(gameName);
         const voted = userVotes.includes(gameName);
+        for (const [sel, on] of [['.toplay-btn', userToPlay.includes(gameName)], ['.played-btn', userPlayed.includes(gameName)]]) {
+            const b = card.querySelector(sel);
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', String(on));
+        }
         const star = card.querySelector('.star-btn');
         const thumbs = card.querySelector('.thumbs-btn');
         star.classList.toggle('favorited', fav);
@@ -611,7 +724,7 @@ async function toggleFavorite(gameName) {
     const isFav = userFavorites.includes(gameName);
     userFavorites = isFav ? userFavorites.filter(n => n !== gameName) : [...userFavorites, gameName];
 
-    if (sortSelect.value === 'default' || activeFilter === 'favorites') handleSearch();
+    if (sortSelect.value === 'default' || sortSelect.value === 'toplay' || activeFilters.has('favorites')) handleSearch();
     else { updateCard(gameName); updateChipCounts(allGames.filter(g => showAdultContent || !isAfterDark(g))); }
     syncModalActions();
 
@@ -619,6 +732,22 @@ async function toggleFavorite(gameName) {
         await api('/api/toggle', { method: 'POST', body: JSON.stringify({ kind: 'favorite', game: gameName, on: !isFav }) });
     } catch (e) {
         console.warn('Failed to save favorite:', e.message);
+    }
+}
+
+async function toggleToPlay(gameName) {
+    if (!currentUser) return;
+    const isOn = userToPlay.includes(gameName);
+    userToPlay = isOn ? userToPlay.filter(n => n !== gameName) : [...userToPlay, gameName];
+
+    if (sortSelect.value === 'toplay' || activeFilters.has('toplay')) handleSearch();
+    else updateCard(gameName);
+    syncModalActions();
+
+    try {
+        await api('/api/toggle', { method: 'POST', body: JSON.stringify({ kind: 'toplay', game: gameName, on: !isOn }) });
+    } catch (e) {
+        console.warn('Failed to save to-play:', e.message);
     }
 }
 
@@ -640,4 +769,182 @@ async function toggleVote(gameName) {
     } catch (e) {
         console.warn('Failed to save vote:', e.message);
     }
+}
+
+async function togglePlayed(gameName) {
+    if (!currentUser) return;
+    const isOn = userPlayed.includes(gameName);
+    userPlayed = isOn ? userPlayed.filter(n => n !== gameName) : [...userPlayed, gameName];
+    // finished a game: it comes off the to-play list (the worker does the same)
+    if (!isOn) userToPlay = userToPlay.filter(n => n !== gameName);
+
+    if (activeFilters.has('toplay') || activeFilters.has('played') || sortSelect.value === 'toplay') handleSearch();
+    else { updateCard(gameName); updateChipCounts(allGames.filter(g => showAdultContent || !isAfterDark(g))); }
+    syncModalActions();
+
+    try {
+        await api('/api/toggle', { method: 'POST', body: JSON.stringify({ kind: 'played', game: gameName, on: !isOn }) });
+    } catch (e) {
+        console.warn('Failed to save played:', e.message);
+    }
+}
+
+// =====================
+// TAGS (build data + community votes)
+// =====================
+function buildTagKinds() {
+    TAG_KIND = new Map();
+    for (const g of allGames) {
+        for (const t of g.platforms || []) TAG_KIND.set(t, 'platform');
+        for (const t of g.genres || []) if (!TAG_KIND.has(t)) TAG_KIND.set(t, 'genre');
+        if (g.series && !TAG_KIND.has(g.series)) TAG_KIND.set(g.series, 'series');
+        for (const t of g.tags || []) if (!TAG_KIND.has(t)) TAG_KIND.set(t, 'style');
+    }
+}
+
+function baseTags(game) {
+    return new Set([...(game.platforms || []), ...(game.genres || []), ...(game.series ? [game.series] : []), ...(game.tags || [])]);
+}
+
+/** The tags a game shows: its own ones unless voted down, plus suggested ones with enough votes. */
+function gameTags(game) {
+    const base = baseTags(game);
+    const scores = tagScores[game.name] || {};
+    const out = [...base].filter(t => (scores[t] || 0) > TAG_HIDE);
+    for (const [t, n] of Object.entries(scores)) if (!base.has(t) && TAG_KIND.has(t) && n >= TAG_SHOW) out.push(t);
+    return out;
+}
+
+// the red arrow next to Tags goes away for good once the panel has been opened
+if (localStorage.getItem('tags_arrow_done')) $('tagsArrow')?.remove();
+function toggleTagPanel() {
+    localStorage.setItem('tags_arrow_done', '1');
+    $('tagsArrow')?.remove();
+    const panel = $('tagPanel');
+    panel.hidden = !panel.hidden;
+    $('tagFilterBtn').setAttribute('aria-expanded', String(!panel.hidden));
+}
+
+function toggleTag(tag) {
+    if (activeTags.has(tag)) activeTags.delete(tag); else activeTags.add(tag);
+    handleSearch();
+}
+
+function renderTagPanel(visible) {
+    const counts = new Map();
+    for (const g of visible) for (const t of gameTags(g)) counts.set(t, (counts.get(t) || 0) + 1);
+    const n = activeTags.size;
+    $('tagFilterBtn').querySelector('.tag-filter-count').textContent = n ? ` · ${n}` : '';
+    $('tagFilterBtn').classList.toggle('has-tags', n > 0);
+    const groups = TAG_GROUPS.map(([kind, label]) => {
+        const tags = [...counts].filter(([t]) => TAG_KIND.get(t) === kind)
+            .sort((a, b) => (kind === 'platform' || kind === 'series' ? a[0].localeCompare(b[0]) : b[1] - a[1] || a[0].localeCompare(b[0])));
+        if (!tags.length) return '';
+        return `<div class="tag-group"><h4>${label}</h4><div class="tag-list">${tags.map(([t, c]) =>
+            `<button class="tag-chip-filter" type="button" data-tag="${UI.esc(t)}" aria-pressed="${activeTags.has(t)}">${UI.esc(t)} <span>${c}</span></button>`).join('')}</div></div>`;
+    }).join('');
+    $('tagPanel').innerHTML = (n ? '<button class="tag-clear" type="button">Clear tags</button>' : '') + groups;
+}
+
+function renderModalTags() {
+    if (!modalGame) return;
+    const game = modalGame;
+    const shown = gameTags(game);
+    const mine = myTagVotes[game.name] || {};
+    const scores = tagScores[game.name] || {};
+    // tags this user suggested that don't have enough votes yet
+    const pending = Object.keys(mine).filter(t => mine[t] === 1 && !shown.includes(t) && TAG_KIND.has(t));
+    const order = (t) => TAG_GROUPS.findIndex(([k]) => k === TAG_KIND.get(t));
+    const chip = (t, extra = '') => {
+        const v = mine[t] || 0;
+        return `<span class="tag-chip${v === 1 ? ' up' : v === -1 ? ' down' : ''}${extra}">
+            <button class="tag-name" type="button" data-tag="${UI.esc(t)}" title="Show all games tagged ${UI.esc(t)}">${UI.esc(t)}</button>
+            <button class="tag-vote" type="button" data-tag="${UI.esc(t)}" data-v="1" aria-label="${UI.esc(t)} fits" title="Fits (${scores[t] || 0})">▲</button>
+            <button class="tag-vote" type="button" data-tag="${UI.esc(t)}" data-v="-1" aria-label="${UI.esc(t)} doesn't fit" title="Doesn't fit">▼</button>
+        </span>`;
+    };
+    const used = new Set([...shown, ...pending]);
+    const options = TAG_GROUPS.map(([kind, label]) => {
+        const tags = [...TAG_KIND].filter(([t, k]) => k === kind && !used.has(t)).map(([t]) => t).sort((a, b) => a.localeCompare(b));
+        return tags.length ? `<optgroup label="${label}">${tags.map(t => `<option value="${UI.esc(t)}">${UI.esc(t)}</option>`).join('')}</optgroup>` : '';
+    }).join('');
+    $('modalTags').innerHTML = [...shown].sort((a, b) => order(a) - order(b) || a.localeCompare(b)).map(t => chip(t)).join('')
+        + pending.map(t => chip(t, ' pending')).join('')
+        + `<span class="tag-add-wrap"><select id="tagAdd" class="tag-add" aria-label="Suggest a tag"><option value="">+ Suggest a tag</option>${options}</select></span>`;
+}
+
+function handleModalTagClick(e) {
+    const vote = e.target.closest('.tag-vote');
+    if (vote) {
+        if (!currentUser) { askLogin(); return; }
+        const tag = vote.dataset.tag, v = +vote.dataset.v;
+        const current = (myTagVotes[modalGame.name] || {})[tag] || 0;
+        voteTag(modalGame.name, tag, current === v ? 0 : v);   // pressing the same arrow again takes the vote back
+        return;
+    }
+    const name = e.target.closest('.tag-name');
+    if (name) {
+        // show every game with this tag
+        closeModal();
+        activeTags = new Set([name.dataset.tag]);
+        handleSearch();
+        filterChips.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+async function voteTag(gameName, tag, value) {
+    const mine = (myTagVotes[gameName] ||= {});
+    const before = mine[tag] || 0;
+    if (value) mine[tag] = value; else delete mine[tag];
+    const scores = (tagScores[gameName] ||= {});
+    scores[tag] = (scores[tag] || 0) + value - before;
+    renderModalTags();
+    if (activeTags.size || searchInput.value) handleSearch();
+    try {
+        const { score } = await api('/api/tagvote', { method: 'POST', body: JSON.stringify({ game: gameName, tag, value }) });
+        if (typeof score === 'number' && score !== scores[tag]) { scores[tag] = score; renderModalTags(); }
+    } catch (e) {
+        // undo the optimistic change and say why
+        if (before) mine[tag] = before; else delete mine[tag];
+        scores[tag] = (scores[tag] || 0) - value + before;
+        renderModalTags();
+        if (activeTags.size || searchInput.value) handleSearch();
+        const why = {
+            account_too_new: 'Tag votes need a Discord account that is at least 30 days old.',
+            too_many_votes: "You've voted on a lot of tags today. Try again tomorrow!",
+            banned: "Your account can't vote anymore.",
+            unknown_tag: "That tag isn't on the list.",
+        }[e.message];
+        if (why) showToast(UI.esc(why), 4500);
+        console.warn('Failed to save tag vote:', e.message);
+    }
+}
+
+// =====================
+// LINKS TO A GAME, RANDOM GAME
+// =====================
+// encode () too, so Discord doesn't cut the link at a bracket
+const gameHash = (name) => '#game=' + encodeURIComponent(name).replace(/[()]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+
+function openGameFromHash() {
+    if (!location.hash.startsWith('#game=')) return;
+    let name;
+    try { name = decodeURIComponent(location.hash.slice(6)); } catch { return; }
+    const game = allGames.find(g => g.name === name);
+    if (game && modalGame !== game) openGameModal(game);
+}
+
+async function copyGameLink(name) {
+    const url = location.origin + location.pathname + gameHash(name);
+    try {
+        await navigator.clipboard.writeText(url);
+        showToast('Link copied. Paste it anywhere to open this game.');
+    } catch {
+        showToast(UI.esc(url), 6000);
+    }
+}
+
+function openRandomGame() {
+    if (!displayedGames.length) { showToast('No games to pick from with these filters.'); return; }
+    openGameModal(displayedGames[Math.floor(Math.random() * displayedGames.length)]);
 }

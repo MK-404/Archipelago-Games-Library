@@ -4,6 +4,15 @@ const { optimizeFile, optimizeAll } = require('./optimize-images');
 const https = require('https');
 const http = require('http');
 const XLSX = require('xlsx');
+const { addGameInfo } = require('./game-info');
+
+// Local runs: read API keys from .env (gitignored). On GitHub they come from the repo secrets.
+try {
+    for (const line of fs.readFileSync(path.join(__dirname, '..', '.env'), 'utf8').split(/\r?\n/)) {
+        const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+        if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+    }
+} catch { /* no .env */ }
 
 // Configuration
 const CONFIG = {
@@ -918,6 +927,10 @@ async function build() {
             }
         }
     }
+
+    // === Metascore, platforms, genres, tags ===
+    console.log('\n=== Game Info (RAWG) ===\n');
+    await addGameInfo(uniqueGames);
 
     // === Save games JSON ===
     console.log('\n=== Saving Data ===\n');

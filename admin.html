@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin · Archipelago Library</title>
+    <link rel="stylesheet" href="tokens.css">
+    <style>
+        body { margin: 0; background: var(--bg-primary); color: var(--ink); font: 400 14.5px/1.5 var(--font-ui); }
+        main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+        h1 { font-size: 22px; margin: 0 0 4px; }
+        h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 30px 0 10px; }
+        .sub { color: var(--ink-3); margin: 0 0 20px; }
+        a { color: inherit; }
+        .bar { display: flex; gap: 8px; flex-wrap: wrap; }
+        input, button { font: inherit; color: inherit; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05); height: 36px; padding: 0 12px; }
+        input { flex: 1 1 260px; }
+        button { cursor: pointer; font-weight: 600; }
+        button:hover { background: rgba(255,255,255,.12); }
+        button.danger { border-color: rgba(255,107,107,.5); color: #ff9b9b; }
+        button.armed { background: #c0392b; color: #fff; border-color: #c0392b; }
+        button.link { height: auto; padding: 0; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.3); }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+        th { color: var(--ink-3); font-weight: 600; }
+        .up { color: #6fdc8c; } .down { color: #ff8a8a; }
+        .muted { color: var(--ink-3); }
+        .pill { display: inline-block; padding: 0 7px; border-radius: 99px; background: #c0392b; color: #fff; font-size: 11.5px; font-weight: 700; }
+        .panel { margin-top: 16px; padding: 16px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+        .panel[hidden], #app[hidden] { display: none; }
+        .msg { padding: 40px 0; color: var(--ink-2); }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #111; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Moderation</h1>
+    <p class="sub">Tag votes, griefers and bans. A banned user can't vote, and their votes stop counting (nothing is deleted).</p>
+    <div id="gate" class="msg">Loading…</div>
+    <div id="app" hidden>
+        <div class="bar">
+            <input id="q" placeholder="Game name or Discord id" autocomplete="off">
+            <button id="go" type="button">Look up</button>
+            <button id="refresh" type="button">Refresh</button>
+        </div>
+        <section id="detail" class="panel" hidden></section>
+        <h2>Banned</h2>
+        <div id="banned"></div>
+        <h2>Most tag votes, last 7 days</h2>
+        <div id="top"></div>
+        <h2>Latest tag votes</h2>
+        <div id="recent"></div>
+    </div>
+</main>
+<script>
+const WORKER_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+    ? 'http://localhost:8787'
+    : 'https://archipelago-games-library-auth.lellone-ciao.workers.dev';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const when = (ms) => ms ? new Date(ms).toLocaleString() : '';
+const user = (() => { try { return JSON.parse(localStorage.getItem('discord_user')); } catch { return null; } })();
+
+async function call(action, extra = {}) {
+    const res = await fetch(WORKER_URL + '/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (user?.token || '') },
+        body: JSON.stringify({ action, ...extra }),
+    });
+    if (!res.ok) throw Object.assign(new Error((await res.json().catch(() => ({}))).error || res.status), { status: res.status });
+    return res.json();
+}
+function toast(text) {
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
+    document.body.append(t); setTimeout(() => t.remove(), 2500);
+}
+
+const name = (r) => `<button class="link" data-user="${esc(r.user_id)}">${esc(r.display_name || r.username || r.user_id)}</button>${r.banned ? ' <span class="pill">banned</span>' : ''}`;
+const voteRows = (rows, { showUser = true, showGame = true } = {}) => rows.length ? `<table><tr>${showUser ? '<th>User</th>' : ''}${showGame ? '<th>Game</th>' : ''}<th>Tag</th><th>Vote</th><th>When</th></tr>${rows.map((r) => `<tr>
+    ${showUser ? `<td>${name(r)}</td>` : ''}
+    ${showGame ? `<td><button class="link" data-game="${esc(r.game)}">${esc(r.game)}</button></td>` : ''}
+    <td>${esc(r.tag)}</td><td class="${r.value > 0 ? 'up' : 'down'}">${r.value > 0 ? '▲ fits' : '▼ doesn\'t fit'}</td><td class="muted">${when(r.created_at)}</td></tr>`).join('')}</table>` : '<p class="muted">Nothing yet.</p>';
+
+async function loadOverview() {
+    const d = await call('overview');
+    $('banned').innerHTML = d.banned.length ? `<table><tr><th>User</th><th>Reason</th><th>Since</th><th></th></tr>${d.banned.map((b) => `<tr>
+        <td>${name(b)}</td><td>${esc(b.reason)}</td><td class="muted">${when(b.created_at)}</td>
+        <td><button data-unban="${esc(b.user_id)}">Unban</button></td></tr>`).join('')}</table>` : '<p class="muted">Nobody.</p>';
+    $('top').innerHTML = d.topVoters.length ? `<table><tr><th>User</th><th>Votes</th><th>of which ▼</th></tr>${d.topVoters.map((r) => `<tr>
+        <td>${name(r)}</td><td>${r.n}</td><td>${r.down}</td></tr>`).join('')}</table>` : '<p class="muted">Nothing yet.</p>';
+    $('recent').innerHTML = voteRows(d.recent);
+}
+
+async function showUser(id) {
+    const d = await call('user', { user_id: id });
+    const banned = d.votes[0]?.banned;
+    const days = Math.floor((Date.now() - d.created) / 86400e3);
+    $('detail').hidden = false;
+    $('detail').innerHTML = `
+        <h1>${esc(d.user?.display_name || id)} ${banned ? '<span class="pill">banned</span>' : ''}</h1>
+        <p class="sub">@${esc(d.user?.username || '?')} · id ${esc(id)} · Discord account ${days} days old · ${d.votes.length} tag votes, ${d.thumbs.length} game votes ·
+            <a href="https://discord.com/users/${esc(id)}" target="_blank" rel="noopener">Discord profile</a></p>
+        <div class="bar">
+            ${id === user.id ? '<span class="muted">This is you.</span>' : `
+            <input id="reason" placeholder="Reason (optional)">
+            <button class="danger" data-ban="${esc(id)}">Ban</button>
+            <button data-unban="${esc(id)}">Unban</button>
+            <button class="danger" data-wipe="${esc(id)}">Delete all their tag votes</button>`}
+        </div>
+        <h2>Tag votes</h2>${voteRows(d.votes, { showUser: false })}
+        <h2>Games they upvoted</h2><p>${d.thumbs.map(esc).join(', ') || '<span class="muted">None.</span>'}</p>`;
+    $('detail').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function showGame(game) {
+    const d = await call('game', { game });
+    $('detail').hidden = false;
+    $('detail').innerHTML = `<h1>${esc(game)}</h1><p class="sub">${d.votes.length} tag votes</p>${voteRows(d.votes, { showGame: false })}`;
+    $('detail').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function run(fn) {
+    try { await fn(); } catch (e) { toast('Error: ' + e.message); }
+}
+
+document.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.user) run(() => showUser(b.dataset.user));
+    else if (b.dataset.game) run(() => showGame(b.dataset.game));
+    else if (b.dataset.ban) run(async () => { await call('ban', { user_id: b.dataset.ban, reason: $('reason')?.value || '' }); toast('Banned'); await showUser(b.dataset.ban); await loadOverview(); });
+    else if (b.dataset.unban) run(async () => { await call('unban', { user_id: b.dataset.unban }); toast('Unbanned'); await loadOverview(); if (!$('detail').hidden && b.closest('#detail')) await showUser(b.dataset.unban); });
+    else if (b.dataset.wipe) {
+        // two clicks: the first one arms the button
+        if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Click again to delete for good'; return; }
+        run(async () => { const r = await call('delete-tag-votes', { user_id: b.dataset.wipe }); toast(`Deleted ${r.deleted} votes`); await showUser(b.dataset.wipe); await loadOverview(); });
+    }
+});
+const lookUp = () => { const q = $('q').value.trim(); if (!q) return; run(() => /^\d{5,25}$/.test(q) ? showUser(q) : showGame(q)); };
+$('go').addEventListener('click', lookUp);
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookUp(); });
+$('refresh').addEventListener('click', () => run(loadOverview));
+
+(async () => {
+    if (!user?.token) { $('gate').innerHTML = 'Log in with Discord on <a href="./">the main site</a> first.'; return; }
+    try {
+        await loadOverview();
+        $('gate').remove(); $('app').hidden = false;
+    } catch (e) {
+        $('gate').textContent = e.status === 404 ? 'Nothing here.' : 'Could not load: ' + e.message;
+    }
+})();
+</script>
+</body>
+</html>

@@ -65,7 +65,10 @@
         <div id="view-games" class="view">
                 <div class="page-title">
                     <div><span class="ribbon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><h1>Archipelago<br>Games Library</h1><p class="page-intro">Every game you can play in an Archipelago multiworld randomizer, with status, downloads and setup guides.</p></div>
-                    <span id="lastUpdate" class="last-update"></span>
+                    <div class="page-meta">
+                        <button id="whatsNewBtn" class="whats-new" type="button"><span class="whats-new-dot" aria-hidden="true"></span>What's new</button>
+                        <span id="lastUpdate" class="last-update"></span>
+                    </div>
                 </div>
                 <div class="controls">
                     <label class="search-box"><span data-ico="search"></span>
@@ -74,8 +77,10 @@
                     </label>
                     <div class="select-box">
                         <select id="sortSelect" aria-label="Sort">
-                            <option value="default">Default</option>
-                            <option value="votes">By Votes</option>
+                            <option value="default">Sort By</option>
+                            <option value="votes">By Community Votes</option>
+                            <option value="toplay">To Play First</option>
+                            <option value="metascore">By Metascore</option>
                             <option value="alpha-asc">A → Z</option>
                             <option value="alpha-desc">Z → A</option>
                             <option value="status">By Status</option>
@@ -83,6 +88,7 @@
                             <option value="date-oldest">Oldest First</option>
                         </select><span data-ico="chevron"></span>
                     </div>
+                    <button id="randomBtn" class="random-btn" type="button" title="Random game (from the games shown)" aria-label="Open a random game"><span data-ico="dice"></span></button>
                     <label class="adult-toggle">
                         <span class="toggle-switch"><input type="checkbox" id="adultContentToggle"><span class="toggle-slider"></span></span>
                         <span class="toggle-label">Show +18</span>
@@ -99,7 +105,11 @@
                     <button class="chip st-broken" aria-pressed="false" data-filter="Broken on Main"><span class="chip-pip"></span>Broken <span class="chip-count"></span></button>
                     <button class="chip" aria-pressed="false" data-filter="core">Core <span class="chip-count"></span></button>
                     <button class="chip hidden" aria-pressed="false" data-filter="favorites">★ Favorites <span class="chip-count"></span></button>
+                    <button class="chip hidden" aria-pressed="false" data-filter="toplay">To play <span class="chip-count"></span></button>
+                    <button class="chip hidden" aria-pressed="false" data-filter="played">Played <span class="chip-count"></span></button>
+                    <span class="tags-arrow" id="tagsArrow" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 8h22V2l14 10-14 10v-6H2Z"/></svg></span><button class="chip tag-filter-btn" id="tagFilterBtn" type="button" aria-expanded="false" aria-controls="tagPanel"><span data-ico="tag"></span>Tags<span class="tag-filter-count"></span></button>
                 </div>
+                <div id="tagPanel" class="tag-panel" hidden></div>
             <main id="gamesGrid" class="games-grid">
                 <div id="loadingMessage" class="loading-message"><span class="loading-spinner"></span>Loading games…</div>
             </main>
@@ -130,7 +140,7 @@
                     </select>
                     <div class="select-box">
                         <select id="t-sortSelect" aria-label="Sort">
-                            <option value="default">Default</option>
+                            <option value="default">Sort By</option>
                             <option value="alpha-asc">A → Z</option>
                             <option value="alpha-desc">Z → A</option>
                             <option value="type">By Type</option>
@@ -195,6 +205,15 @@
         </div>
     </div>
 
+    <!-- What's new -->
+    <div id="changelogModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+        <div class="modal-content age-modal changelog-modal">
+            <button class="modal-close" aria-label="Close" data-ico="close"></button>
+            <h2 id="changelogTitle" class="age-modal-title">What's new</h2>
+            <div id="changelogList" class="changelog-list"></div>
+        </div>
+    </div>
+
     <!-- Game Detail Modal -->
     <div id="gameModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-content">
@@ -210,7 +229,6 @@
                             <span id="modalPrStatus" class="modal-pr-status"></span>
                             <span id="modalNew" class="new-badge">New</span>
                             <span id="modalAdult" class="adult-badge">18+</span>
-                            <span id="modalAdded" class="modal-added"></span>
                         </div>
                     </div>
                 </div>
@@ -218,22 +236,30 @@
                     <aside class="modal-side">
                         <div class="modal-actions" id="modalActions">
                             <button class="modal-action star-btn" type="button" aria-label="Favorite"><span data-ico="starOutline"></span><span data-ico="starFill"></span><span class="action-label">Favorite</span></button>
+                            <button class="modal-action toplay-btn" type="button" aria-label="To play"><span data-ico="toplayOutline"></span><span data-ico="toplayFill"></span><span class="action-label">To play</span></button>
+                            <button class="modal-action played-btn" type="button" aria-label="Played"><span data-ico="playedOutline"></span><span data-ico="playedFill"></span><span class="action-label">Played</span></button>
                             <button class="modal-action thumbs-btn" type="button" aria-label="Vote"><span data-ico="thumbsOutline"></span><span data-ico="thumbsFill"></span><span class="vote-count">0</span></button>
+                            <button class="modal-action share-btn" type="button" aria-label="Copy link to this game"><span data-ico="share"></span><span class="action-label">Copy link</span></button>
                         </div>
                         <dl class="modal-facts">
                             <div><dt>Status</dt><dd id="factStatus"></dd></div>
                             <div><dt>PR status</dt><dd id="factPr"></dd></div>
                             <div><dt>Added</dt><dd id="factAdded"></dd></div>
+                            <div id="factScoreRow"><dt>Metascore</dt><dd><span id="factScore" class="metascore-inline"></span></dd></div>
+                            <div id="factPlatformsRow" hidden><dt>Platform</dt><dd id="factPlatforms"></dd></div>
                             <div id="factAiRow" class="ai-fact" hidden><dt>AI use</dt><dd></dd></div>
                         </dl>
                         <p id="factAiNote" class="ai-note" hidden></p>
                         <a id="artworkLink" class="artwork-link" target="_blank" rel="noopener noreferrer"><span data-ico="image"></span><span></span></a>
+                        <a id="reportLink" class="artwork-link" target="_blank" rel="noopener noreferrer"><span data-ico="flag"></span><span>Report a problem (broken or suspicious link…)</span></a>
+                        <p id="rawgCredit" class="rawg-credit" hidden>Metascore and platforms from <a href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a></p>
                     </aside>
                     <div class="modal-main">
                         <section id="modalLinksSection" class="modal-section" hidden><h3 class="modal-section-title"><span data-ico="download"></span>Downloads</h3><div id="modalLinks" class="modal-links"></div></section>
                         <section id="modalSetupSection" class="modal-section" hidden><h3 class="modal-section-title"><span data-ico="book"></span>Setup Guide</h3><div id="modalSetup" class="modal-links"></div></section>
                         <section id="modalSupportSection" class="modal-section" hidden><h3 class="modal-section-title"><span data-ico="chat"></span>Support</h3><div id="modalSupport" class="modal-links"></div></section>
                         <section id="modalNotesSection" class="modal-section" hidden><h3 class="modal-section-title"><span data-ico="note"></span>Notes</h3><div id="modalNotes" class="modal-notes"></div></section>
+                        <section id="modalTagsSection" class="modal-section"><h3 class="modal-section-title"><span data-ico="tag"></span>Tags</h3><div id="modalTags" class="modal-tags"></div><p class="tags-hint"><b>Help us tag the games!</b> ▲ if a tag fits, ▼ if it doesn't, or suggest a missing one. Tags with enough votes change for everyone.</p></section>
                     </div>
                 </div>
             </div>
@@ -305,6 +331,7 @@
     <script type="module" src="views.js"></script>
     <script type="module" src="app.js"></script>
     <script type="module" src="tools.js"></script>
+    <script type="module" src="changelog.js"></script>
     <script type="module" src="bg-animation.js"></script>
 </body>
 

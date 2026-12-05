@@ -1,16 +1,28 @@
 // Archipelago Library worker
 //   GET  /discord/callback   Discord OAuth → back to the site with the user + a signed token
-//   GET  /api/votes          vote count per game (public)
-//   GET  /api/me             the caller's favorites and votes (token)
-//   POST /api/toggle         { kind: 'favorite' | 'vote', game, on } (token)
+//   GET  /api/votes          vote count per game + community tag scores (public)
+//   GET  /api/me             the caller's favorites, votes, to-play, played lists and tag votes (token)
+//   POST /api/toggle         { kind: 'favorite' | 'vote' | 'toplay' | 'played', game, on } (token)
+//   POST /api/tagvote        { game, tag, value: 1 | -1 | 0 } (token)
+//   *    /api/admin/...      moderation page (admin.html); only the Discord ids in the ADMIN_IDS variable
 //   GET  /presence           WebSocket: live "online now" counter
 //   GET  /online-badge       shields.io endpoint JSON for the README
+//
+// Against griefing (tags and thumbs are the only things other people see):
+//   - games and tags must exist on the site (read from SITE_URL/data/games.json)
+//   - tag votes need a Discord account at least MIN_ACCOUNT_DAYS old, and at most TAG_VOTES_PER_DAY new ones a day
+//   - a banned user can't vote, and their old votes stop counting at once (nothing is deleted, so an unban restores them).
+//     Ban/unban from archipelagolibrary.com/admin.html, or by hand:
+//       npx wrangler d1 execute archipelago-library --remote --command "INSERT INTO banned (user_id, reason, created_at) VALUES ('<discord id>', 'griefing tags', 0)"
 
 import { DurableObject } from 'cloudflare:workers';
 
 const ALLOWED_ORIGINS = ['https://archipelagolibrary.com', 'http://localhost:8080', 'http://127.0.0.1:8080'];
 const TOKEN_DAYS = 180;
 const MAX_GAME_LEN = 200;
+const MIN_ACCOUNT_DAYS = 30;
+const TAG_VOTES_PER_DAY = 60;
+const NOT_BANNED = 'user_id NOT IN (SELECT user_id FROM banned)';
 
 export default {
     async fetch(request, env, ctx) {
@@ -25,6 +37,8 @@ export default {
                 case '/api/votes': return votes(env, cors);
                 case '/api/me': return me(request, env, cors);
                 case '/api/toggle': return toggle(request, env, cors);
+                case '/api/tagvote': return tagVote(request, env, cors);
+                case '/api/admin': return admin(request, env, cors);
                 case '/presence': return presence(request, env);
                 case '/online-badge': return onlineBadge(request, env, ctx);
                 default: return new Response('Archipelago Library worker is running.', { headers: cors });
@@ -104,9 +118,16 @@ async function discordCallback(request, env) {
         const user = await (await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${tokens.access_token}` } })).json();
         if (!user.id) return Response.redirect(`${site}/#auth_error=user_failed`);
 
+        // remember the name, so the admin page can say who voted (best effort: never blocks the login)
+        try {
+            await env.DB.prepare('INSERT INTO users (user_id, username, display_name, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET username = excluded.username, display_name = excluded.display_name, updated_at = excluded.updated_at')
+                .bind(user.id, user.username, user.global_name || user.username, Date.now()).run();
+        } catch (err) { console.error('users', err); }
+
         const params = new URLSearchParams({
             discord_id: user.id,
             username: user.username,
+            display_name: user.global_name || user.username,
             avatar: user.avatar || '',
             token: await makeToken(env, user.id),
         });
@@ -118,19 +139,31 @@ async function discordCallback(request, env) {
 
 // ---------------------------------------------------------------- favorites / votes
 async function votes(env, cors) {
-    const { results } = await env.DB.prepare('SELECT game, COUNT(*) AS n FROM votes GROUP BY game').all();
-    const counts = Object.fromEntries(results.map((r) => [r.game, r.n]));
-    return json({ counts }, 200, { ...cors, 'Cache-Control': 'no-store' });
+    const [voteRows, tagRows] = await env.DB.batch([
+        env.DB.prepare(`SELECT game, COUNT(*) AS n FROM votes WHERE ${NOT_BANNED} GROUP BY game`),
+        env.DB.prepare(`SELECT game, tag, SUM(value) AS n FROM tag_votes WHERE ${NOT_BANNED} GROUP BY game, tag HAVING n != 0`),
+    ]);
+    const counts = Object.fromEntries(voteRows.results.map((r) => [r.game, r.n]));
+    const tags = {};
+    for (const r of tagRows.results) (tags[r.game] ||= {})[r.tag] = r.n;
+    return json({ counts, tags }, 200, { ...cors, 'Cache-Control': 'no-store' });
 }
 
 async function me(request, env, cors) {
     const user = await userFromRequest(request, env);
     if (!user) return json({ error: 'unauthorized' }, 401, cors);
-    const [fav, vote] = await env.DB.batch([
+    const [fav, vote, toplay, played, tagVotes] = await env.DB.batch([
         env.DB.prepare('SELECT game FROM favorites WHERE user_id = ?').bind(user),
         env.DB.prepare('SELECT game FROM votes WHERE user_id = ?').bind(user),
+        env.DB.prepare('SELECT game FROM toplay WHERE user_id = ? ORDER BY created_at').bind(user),
+        env.DB.prepare('SELECT game FROM played WHERE user_id = ?').bind(user),
+        env.DB.prepare('SELECT game, tag, value FROM tag_votes WHERE user_id = ?').bind(user),
     ]);
-    return json({ favorites: fav.results.map((r) => r.game), votes: vote.results.map((r) => r.game) }, 200, { ...cors, 'Cache-Control': 'no-store' });
+    const games = (res) => res.results.map((r) => r.game);
+    const myTags = {};
+    for (const r of tagVotes.results) (myTags[r.game] ||= {})[r.tag] = r.value;
+    return json({ favorites: games(fav), votes: games(vote), toplay: games(toplay), played: games(played), tagVotes: myTags },
+        200, { ...cors, 'Cache-Control': 'no-store' });
 }
 
 async function toggle(request, env, cors) {
@@ -140,18 +173,142 @@ async function toggle(request, env, cors) {
 
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400, cors); }
-    const table = body.kind === 'favorite' ? 'favorites' : body.kind === 'vote' ? 'votes' : null;
+    const TABLES = { favorite: 'favorites', vote: 'votes', toplay: 'toplay', played: 'played' };
+    const table = Object.hasOwn(TABLES, body.kind) ? TABLES[body.kind] : null;
     const game = typeof body.game === 'string' ? body.game.trim() : '';
     if (!table || !game || game.length > MAX_GAME_LEN) return json({ error: 'bad_request' }, 400, cors);
+    const site = await siteVocabulary(env);
+    if (!site) return json({ error: 'try_later' }, 503, cors);
+    if (body.on && !site.games.has(game)) return json({ error: 'unknown_game' }, 400, cors);
+    if (table === 'votes' && body.on && await isBanned(env, user)) return json({ error: 'banned' }, 403, cors);
 
     const stmt = body.on
         ? env.DB.prepare(`INSERT OR IGNORE INTO ${table} (user_id, game, created_at) VALUES (?, ?, ?)`).bind(user, game, Date.now())
         : env.DB.prepare(`DELETE FROM ${table} WHERE user_id = ? AND game = ?`).bind(user, game);
-    await stmt.run();
+    // marking a game as played takes it off the to-play list
+    if (table === 'played' && body.on) await env.DB.batch([stmt, env.DB.prepare('DELETE FROM toplay WHERE user_id = ? AND game = ?').bind(user, game)]);
+    else await stmt.run();
 
     let count;
-    if (table === 'votes') count = (await env.DB.prepare('SELECT COUNT(*) AS n FROM votes WHERE game = ?').bind(game).first()).n;
+    if (table === 'votes') count = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM votes WHERE game = ? AND ${NOT_BANNED}`).bind(game).first()).n;
     return json({ ok: true, count }, 200, cors);
+}
+
+// ---------------------------------------------------------------- community tags
+// Each user can agree (+1) or disagree (-1) with one tag on one game; 0 takes the vote back.
+async function tagVote(request, env, cors) {
+    if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, cors);
+    const user = await userFromRequest(request, env);
+    if (!user) return json({ error: 'unauthorized' }, 401, cors);
+
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400, cors); }
+    const game = typeof body.game === 'string' ? body.game.trim() : '';
+    const tag = typeof body.tag === 'string' ? body.tag.trim() : '';
+    const value = body.value;
+    if (!game || game.length > MAX_GAME_LEN || !tag || tag.length > 60 || ![1, -1, 0].includes(value)) return json({ error: 'bad_request' }, 400, cors);
+
+    if (value !== 0) {   // taking a vote back is always allowed
+        const site = await siteVocabulary(env);
+        if (!site) return json({ error: 'try_later' }, 503, cors);
+        if (!site.games.has(game) || !site.tags.has(tag)) return json({ error: 'unknown_tag' }, 400, cors);
+        if (await isBanned(env, user)) return json({ error: 'banned' }, 403, cors);
+        if (Date.now() - discordCreatedAt(user) < MIN_ACCOUNT_DAYS * 86400e3) return json({ error: 'account_too_new' }, 403, cors);
+        const { n: today } = await env.DB.prepare('SELECT COUNT(*) AS n FROM tag_votes WHERE user_id = ? AND created_at > ?').bind(user, Date.now() - 86400e3).first();
+        const exists = await env.DB.prepare('SELECT 1 FROM tag_votes WHERE user_id = ? AND game = ? AND tag = ?').bind(user, game, tag).first();
+        if (!exists && today >= TAG_VOTES_PER_DAY) return json({ error: 'too_many_votes' }, 429, cors);
+    }
+
+    await (value === 0
+        ? env.DB.prepare('DELETE FROM tag_votes WHERE user_id = ? AND game = ? AND tag = ?').bind(user, game, tag)
+        : env.DB.prepare('INSERT INTO tag_votes (user_id, game, tag, value, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, game, tag) DO UPDATE SET value = excluded.value')
+            .bind(user, game, tag, value, Date.now())).run();
+    const { n } = await env.DB.prepare(`SELECT COALESCE(SUM(value), 0) AS n FROM tag_votes WHERE game = ? AND tag = ? AND ${NOT_BANNED}`).bind(game, tag).first();
+    return json({ ok: true, score: n }, 200, cors);
+}
+
+// ---------------------------------------------------------------- admin
+// One endpoint, POST { action, ... }. The caller must have a valid login token AND be in ADMIN_IDS
+// (a Cloudflare variable, comma separated). Anyone else gets a plain 404, as if it didn't exist.
+const isAdmin = (env, user) => !!user && String(env.ADMIN_IDS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(user);
+
+async function admin(request, env, cors) {
+    const user = await userFromRequest(request, env);
+    if (request.method !== 'POST' || !isAdmin(env, user)) return json({ error: 'not_found' }, 404, cors);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400, cors); }
+    const id = typeof body.user_id === 'string' && /^\d{5,25}$/.test(body.user_id) ? body.user_id : null;
+    const who = `LEFT JOIN users u ON u.user_id = t.user_id LEFT JOIN banned b ON b.user_id = t.user_id`;
+    const cols = `t.user_id, t.game, t.tag, t.value, t.created_at, u.display_name, u.username, b.user_id IS NOT NULL AS banned`;
+    const all = async (sql, ...args) => (await env.DB.prepare(sql).bind(...args).all()).results;
+
+    switch (body.action) {
+        case 'overview': {
+            const since = Date.now() - 7 * 86400e3;
+            return json({
+                me: user,
+                recent: await all(`SELECT ${cols} FROM tag_votes t ${who} ORDER BY t.created_at DESC LIMIT 150`),
+                topVoters: await all(`SELECT t.user_id, COUNT(*) AS n, SUM(t.value < 0) AS down, u.display_name, u.username, b.user_id IS NOT NULL AS banned
+                    FROM tag_votes t ${who} WHERE t.created_at > ? GROUP BY t.user_id ORDER BY n DESC LIMIT 20`, since),
+                banned: await all(`SELECT b.user_id, b.reason, b.created_at, u.display_name, u.username FROM banned b LEFT JOIN users u ON u.user_id = b.user_id ORDER BY b.created_at DESC`),
+            }, 200, cors);
+        }
+        case 'game': {
+            const game = String(body.game || '').trim();
+            return json({ votes: await all(`SELECT ${cols} FROM tag_votes t ${who} WHERE t.game = ? ORDER BY t.tag, t.created_at DESC`, game) }, 200, cors);
+        }
+        case 'user': {
+            if (!id) return json({ error: 'bad_request' }, 400, cors);
+            return json({
+                user: await env.DB.prepare('SELECT user_id, display_name, username FROM users WHERE user_id = ?').bind(id).first(),
+                created: discordCreatedAt(id),
+                votes: await all(`SELECT ${cols} FROM tag_votes t ${who} WHERE t.user_id = ? ORDER BY t.created_at DESC`, id),
+                thumbs: (await all('SELECT game FROM votes WHERE user_id = ?', id)).map((r) => r.game),
+            }, 200, cors);
+        }
+        case 'ban': {
+            if (!id || isAdmin(env, id)) return json({ error: 'bad_request' }, 400, cors);
+            await env.DB.prepare('INSERT OR REPLACE INTO banned (user_id, reason, created_at) VALUES (?, ?, ?)').bind(id, String(body.reason || '').slice(0, 200), Date.now()).run();
+            return json({ ok: true }, 200, cors);
+        }
+        case 'unban': {
+            if (!id) return json({ error: 'bad_request' }, 400, cors);
+            await env.DB.prepare('DELETE FROM banned WHERE user_id = ?').bind(id).run();
+            return json({ ok: true }, 200, cors);
+        }
+        case 'delete-tag-votes': {   // for good: all tag votes of one user, optionally only on one game
+            if (!id) return json({ error: 'bad_request' }, 400, cors);
+            const r = body.game
+                ? await env.DB.prepare('DELETE FROM tag_votes WHERE user_id = ? AND game = ?').bind(id, String(body.game)).run()
+                : await env.DB.prepare('DELETE FROM tag_votes WHERE user_id = ?').bind(id).run();
+            return json({ ok: true, deleted: r.meta.changes }, 200, cors);
+        }
+        default: return json({ error: 'bad_request' }, 400, cors);
+    }
+}
+
+const isBanned = async (env, user) => !!(await env.DB.prepare('SELECT 1 FROM banned WHERE user_id = ?').bind(user).first());
+
+// A Discord id is a snowflake: its top bits are the account's creation time
+const discordCreatedAt = (id) => Number(BigInt(id) >> 22n) + 1420070400000;
+
+// Game names and the tag list, read from the site's own games.json (kept for 10 minutes).
+// Same list the site offers in "Suggest a tag": every platform, genre, series and style a game has.
+let vocab = null, vocabAt = 0;
+async function siteVocabulary(env) {
+    if (vocab && Date.now() - vocabAt < 10 * 60e3) return vocab;
+    try {
+        const res = await fetch(`${env.SITE_URL}/data/games.json`, { cf: { cacheTtl: 600 } });
+        if (!res.ok) throw new Error(res.status);
+        const games = (await res.json()).games;
+        const tags = new Set();
+        for (const g of games) for (const t of [...(g.platforms || []), ...(g.genres || []), ...(g.series ? [g.series] : []), ...(g.tags || [])]) tags.add(t);
+        vocab = { games: new Set(games.map((g) => g.name)), tags };
+        vocabAt = Date.now();
+    } catch (err) {
+        console.error('games.json', err);   // keep using the last good list if there is one
+    }
+    return vocab;
 }
 
 // ---------------------------------------------------------------- online counter

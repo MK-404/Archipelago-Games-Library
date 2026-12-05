@@ -43,13 +43,14 @@ jobs:
           NODE_ENV: production
           STEAMGRIDDB_API_KEY: ${{ secrets.STEAMGRIDDB_API_KEY }}
           GOOGLE_SHEETS_API_KEY: ${{ secrets.GOOGLE_SHEETS_API_KEY }}
+          RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}
 
       - name: Commit updated files
         id: commit
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Update game history and new covers/banners"
-          file_pattern: "data/game-history.json data/tools-history.json data/covers data/banners"
+          file_pattern: "data/game-history.json data/tools-history.json data/game-info.json data/covers data/banners"
           commit_user_name: "GitHub Actions Bot"
           commit_user_email: "actions@github.com"
           commit_author: "GitHub Actions Bot <actions@github.com>"

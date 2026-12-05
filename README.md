@@ -22,7 +22,7 @@ A searchable list of every game you can play with [Archipelago](https://archipel
 - Log in with Discord to save favorites and vote for the games you like
 - 18+ games are hidden unless you turn them on
 
-The data comes from the [Archipelago games spreadsheet](https://docs.google.com/spreadsheets/d/1iuzDTOAvdoNe8Ne8i461qGNucg5OuEoF-Ikqs8aUQZw) and the site rebuilds itself every 4 hours, so new games show up on their own. Covers and banners come from [SteamGridDB](https://www.steamgriddb.com).
+The data comes from the [Archipelago games spreadsheet](https://docs.google.com/spreadsheets/d/1iuzDTOAvdoNe8Ne8i461qGNucg5OuEoF-Ikqs8aUQZw) and the site rebuilds itself every 4 hours, so new games show up on their own. Covers and banners come from [SteamGridDB](https://www.steamgriddb.com), Metascores, platforms and genres from [RAWG](https://rawg.io).
 
 ## Wrong or missing cover?
 
@@ -44,7 +44,7 @@ npm run serve   # http://localhost:8080
 
 Login, favorites, votes and the online counter run on a Cloudflare worker (`worker/`). To try them locally, run `npx wrangler dev` inside `worker/` next to `npm run serve`.
 
-The build works without API keys. With `STEAMGRIDDB_API_KEY` it also downloads covers for new games, and with `GOOGLE_SHEETS_API_KEY` it can read cells that contain more than one link.
+The build works without API keys. With `STEAMGRIDDB_API_KEY` it also downloads covers for new games, with `GOOGLE_SHEETS_API_KEY` it can read cells that contain more than one link, and with `RAWG_API_KEY` it looks up Metascores, platforms and genres (kept in `data/game-info.json`, wrong matches are fixed in `build/game-info-overrides.json`). Keys can go in a `.env` file.
 
 ## Credits
 

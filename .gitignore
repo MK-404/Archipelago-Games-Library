@@ -49,3 +49,6 @@ data/badge-tools.json
 # Cloudflare worker local files
 worker/.dev.vars
 worker/.wrangler/
+
+# local secrets
+.env

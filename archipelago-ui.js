@@ -15,6 +15,14 @@ export const ICONS = {
   merged: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="4" cy="3.5" r="1.7"/><circle cx="4" cy="12.5" r="1.7"/><circle cx="12" cy="8" r="1.7"/><path d="M4 5.2v5.6M4 5.2c0 2.6 2 2.8 6.3 2.8"/></svg>',
   starOutline: '<svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z"/></svg>',
   starFill: '<svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z"/></svg>',
+  toplayOutline: '<svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1Z"/></svg>',
+  toplayFill: '<svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 2.5h11a2 2 0 0 1 2 2v16.2a.8.8 0 0 1-1.2.7L12 17.4l-6.3 4a.8.8 0 0 1-1.2-.7V4.5a2 2 0 0 1 2-2Z"/></svg>',
+  playedOutline: '<svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.5 2.5 5-5.2"/></svg>',
+  playedFill: '<svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm4.6 7.4-5.1 5.3a1 1 0 0 1-1.4 0L7.4 12.6a1 1 0 1 1 1.4-1.4l1.9 1.9 4.4-4.6a1 1 0 0 1 1.5 1.4Z"/></svg>',
+  dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+  tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.4 7.4a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.4-7.4a1 1 0 0 1-.3-.7Z"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/></svg>',
   thumbsOutline: '<svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 10.5 11 3.5a2.5 2.5 0 0 1 2.5 2.5v3.5h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20.5H7.5Zm0 0h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h3"/></svg>',
   thumbsFill: '<svg class="icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 10.3 11.4 3a2.6 2.6 0 0 1 3 2.6v3.9h4.6a2.2 2.2 0 0 1 2.2 2.5l-1.2 7.3a2.2 2.2 0 0 1-2.2 1.8H8.5ZM3.5 10.5h3.2v10.1H3.5a1 1 0 0 1-1-1v-8.1a1 1 0 0 1 1-1Z"/></svg>',
   tool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-2 2-1.3-1.3a4 4 0 0 0-5-5L4 17.3 6.7 20l8.6-8.6"/><path d="M14.7 6.3 13 4.6l2-2 1.7 1.7"/></svg>',
@@ -66,6 +74,15 @@ export function fillAiDisclosure(row, note, value) {
 }
 
 // "Send a cover / banner" link → prefilled GitHub issue form (.github/ISSUE_TEMPLATE/artwork.yml)
+/** "Report a problem" link: opens the report issue form with the game already filled in. */
+export function fillReportLink(a, name, category) {
+  const q = new URLSearchParams({ template: 'report.yml', title: `[Report] ${name}`, name, category });
+  a.href = `https://github.com/MK-404/Archipelago-Games-Library/issues/new?${q}`;
+}
+
+/** Metacritic-style colour band for a score */
+export const metascoreClass = (n) => (n >= 75 ? 'ms-good' : n >= 50 ? 'ms-mid' : 'ms-bad');
+
 export function fillArtworkLink(a, name, category, missing) {
   const q = new URLSearchParams({ template: 'artwork.yml', title: `[Artwork] ${name}`, name, category });
   a.href = `https://github.com/MK-404/Archipelago-Games-Library/issues/new?${q}`;
@@ -81,7 +98,7 @@ export const TOOL_TYPES = {
 /* ---------------- game card ---------------- */
 /**
  * @param game  an entry of data/games.json
- * @param o     { favorited, voted, votes, coreIcon: url of the Archipelago logo, index }
+ * @param o     { favorited, toplay, played, voted, votes, showScore, coreIcon: url of the Archipelago logo, index }
  */
 export function gameCardHTML(game, o = {}) {
   const [cls, label, icon] = statusOf(game.stability);
@@ -94,6 +111,7 @@ export function gameCardHTML(game, o = {}) {
   <div class="game-cover-wrapper">
     <img class="game-cover" src="${esc(game.coverPath)}" alt="" loading="lazy" decoding="async">
     <div class="card-flags">${game.isNew ? '<span class="new-badge">New</span>' : ''}${game.isAdult ? '<span class="adult-badge">18+</span>' : ''}</div>
+    ${o.showScore && game.metascore ? `<span class="metascore ${metascoreClass(game.metascore)}" title="Metascore">${game.metascore}</span>` : ''}
   </div>
   <div class="game-info">
     <h3 class="game-title" title="${esc(game.name)}">${esc(game.name)}</h3>
@@ -101,6 +119,8 @@ export function gameCardHTML(game, o = {}) {
       <div class="game-meta-badges"><span class="game-status">${ICONS[icon]}${label}</span>${pr}</div>
       <div class="game-actions">
         <button class="star-btn${o.favorited ? ' favorited' : ''}" aria-pressed="${!!o.favorited}" aria-label="Favourite">${ICONS.starOutline}${ICONS.starFill}</button>
+        <button class="toplay-btn${o.toplay ? ' active' : ''}" aria-pressed="${!!o.toplay}" aria-label="To play" title="To play">${ICONS.toplayOutline}${ICONS.toplayFill}</button>
+        <button class="played-btn${o.played ? ' active' : ''}" aria-pressed="${!!o.played}" aria-label="Played" title="Played">${ICONS.playedOutline}${ICONS.playedFill}</button>
         <div class="thumbs-area"><button class="thumbs-btn${o.voted ? ' voted' : ''}" aria-pressed="${!!o.voted}" aria-label="Vote">${ICONS.thumbsOutline}${ICONS.thumbsFill}<span class="vote-count">${votes}</span></button></div>
       </div>
     </div>
