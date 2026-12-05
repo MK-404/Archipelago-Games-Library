@@ -5,6 +5,7 @@ const https = require('https');
 const http = require('http');
 const XLSX = require('xlsx');
 const { addGameInfo } = require('./game-info');
+const { assignSlugs, writeGamePages, pageUrl } = require('./game-pages');
 
 // Local runs: read API keys from .env (gitignored). On GitHub they come from the repo secrets.
 try {
@@ -931,6 +932,7 @@ async function build() {
     // === Metascore, platforms, genres, tags ===
     console.log('\n=== Game Info (RAWG) ===\n');
     await addGameInfo(uniqueGames);
+    assignSlugs(uniqueGames);   // games/<slug>/ addresses
 
     // === Save games JSON ===
     console.log('\n=== Saving Data ===\n');
@@ -990,6 +992,9 @@ async function build() {
         writeSeoFiles(uniqueGames, uniqueTools);
         console.log('SEO: sitemap.xml and name lists written');
     }
+    // one page per game (games/ and 404.html are not committed: they're made again on every build)
+    writeGamePages(uniqueGames, path.join(__dirname, '..'), fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'));
+    console.log(`SEO: ${uniqueGames.length} game pages written`);
 
     console.log(`\nBuild complete!`);
     console.log(`\nTo test: npm run serve`);
@@ -1002,14 +1007,16 @@ const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').repl
 function writeSeoFiles(games, tools) {
     const root = path.join(__dirname, '..');
     const today = new Date().toISOString().slice(0, 10);
-    // one page: games and tools both live at the site root
-    const sitemap = [`  <url><loc>${SITE_URL}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`];
+    // the list, plus one address per game (18+ games stay out)
+    const sitemap = [`  <url><loc>${SITE_URL}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`,
+        ...games.filter(g => !g.isAdult).map(g => `  <url><loc>${pageUrl(g)}</loc><lastmod>${today}</lastmod></url>`)];
     fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.join('\n')}\n</urlset>\n`);
 
     const p = path.join(root, 'index.html');
     let html = fs.readFileSync(p, 'utf8');
     const fill = (key, list) => {
-        const items = list.filter(x => !x.isAdult).map(x => x.name).sort((a, b) => a.localeCompare(b)).map(n => `<li>${escHtml(n)}</li>`).join('');
+        const items = list.filter(x => !x.isAdult).sort((a, b) => a.name.localeCompare(b.name))
+            .map(x => x.slug ? `<li><a href="games/${x.slug}/">${escHtml(x.name)}</a></li>` : `<li>${escHtml(x.name)}</li>`).join('');
         const re = new RegExp(`<!-- name-index:${key} -->[\s\S]*?<!-- \/name-index:${key} -->`);
         html = html.replace(re, `<!-- name-index:${key} --><ul>${items}</ul><!-- /name-index:${key} -->`);
     };

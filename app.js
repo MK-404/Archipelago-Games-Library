@@ -26,7 +26,7 @@ let myTagVotes = {};     // this user's votes: { game: { tag: 1 | -1 } }
 let activeTags = new Set();
 // a tag RAWG/the build didn't give needs this many net votes to show; a given tag hides at this score
 const TAG_SHOW = 2, TAG_HIDE = -3;   // a suggested tag shows at +2, a tag from RAWG goes away at -3
-const TAG_GROUPS = [['platform', 'Platform'], ['genre', 'Genre'], ['series', 'Series'], ['style', 'Style & more']];
+const TAG_GROUPS = [['platform', 'Platform'], ['genre', 'Genre & style'], ['series', 'Series']];   // RAWG genres and style tags are one group
 let TAG_KIND = new Map(); // tag → group, built from the data
 let voteCounts = {};
 let activeFilters = new Set();   // chips pressed together; empty = All
@@ -84,8 +84,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     handleSearch();
     UI.enableCardTilt(gamesGrid);
-    openGameFromHash();
-    window.addEventListener('hashchange', openGameFromHash);
+    openGameFromLocation();
+    window.addEventListener('hashchange', openGameFromLocation);
+    window.addEventListener('popstate', openGameFromLocation);
 
     $('randomBtn').addEventListener('click', openRandomGame);
     $('tagFilterBtn').addEventListener('click', toggleTagPanel);
@@ -503,8 +504,12 @@ function openGameModal(game) {
     $('factPlatforms').textContent = (game.platforms || []).join(', ');
     $('rawgCredit').hidden = !game.metascore && !(game.platforms || []).length;
     renderModalTags();
-    // shareable address: archipelagolibrary.com/#game=Celeste
-    if (location.hash !== gameHash(game.name)) history.replaceState(null, '', location.pathname + location.search + gameHash(game.name));
+    // its own address: archipelagolibrary.com/games/celeste/ (back button closes the popup)
+    const path = gamePath(game);
+    if (path && location.pathname !== path) history.pushState({ gameModal: true }, '', path + location.search);
+    if (!listTitle) listTitle = document.title;
+    document.title = `${game.name} – Archipelago Games Library`;
+    $('seoGame')?.remove();   // the text version for search engines isn't needed once the popup is open
 
     const downloads = renderLinkSection('modalLinksSection', 'modalLinks', game.links, true);
     renderLinkSection('modalSetupSection', 'modalSetup', game.setupGuides, false);
@@ -560,9 +565,16 @@ function handleModalActionClick(e) {
 }
 
 function closeModal() {
+    hideGameModal();
+    // back to the list's address: go back if we came from it, otherwise replace (opened from a link)
+    if (history.state?.gameModal) history.back();
+    else if (gameFromLocation() !== undefined || location.hash.startsWith('#game=')) history.replaceState(null, '', HOME_PATH + location.search);
+}
+
+function hideGameModal() {
     closeOverlay(gameModal);
     modalGame = null;
-    if (location.hash.startsWith('#game=')) history.replaceState(null, '', location.pathname + location.search);
+    if (listTitle) { document.title = listTitle; listTitle = null; }
 }
 
 // =====================
@@ -798,7 +810,7 @@ function buildTagKinds() {
         for (const t of g.platforms || []) TAG_KIND.set(t, 'platform');
         for (const t of g.genres || []) if (!TAG_KIND.has(t)) TAG_KIND.set(t, 'genre');
         if (g.series && !TAG_KIND.has(g.series)) TAG_KIND.set(g.series, 'series');
-        for (const t of g.tags || []) if (!TAG_KIND.has(t)) TAG_KIND.set(t, 'style');
+        for (const t of g.tags || []) if (!TAG_KIND.has(t)) TAG_KIND.set(t, 'genre');
     }
 }
 
@@ -924,18 +936,34 @@ async function voteTag(gameName, tag, value) {
 // LINKS TO A GAME, RANDOM GAME
 // =====================
 // encode () too, so Discord doesn't cut the link at a bracket
-const gameHash = (name) => '#game=' + encodeURIComponent(name).replace(/[()]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+// <base href="/"> makes these work from any page: "/" and "/games/celeste/"
+const HOME_PATH = new URL('./', document.baseURI).pathname;
+const gamePath = (game) => game.slug ? new URL(`games/${game.slug}/`, document.baseURI).pathname : null;
+let listTitle = null;
 
-function openGameFromHash() {
-    if (!location.hash.startsWith('#game=')) return;
-    let name;
-    try { name = decodeURIComponent(location.hash.slice(6)); } catch { return; }
-    const game = allGames.find(g => g.name === name);
-    if (game && modalGame !== game) openGameModal(game);
+/** The game the address points at: a game, null (a /games/ address that doesn't exist), or undefined (not a game address). */
+function gameFromLocation() {
+    const m = location.pathname.slice(HOME_PATH.length).match(/^games\/([^/]+)\/?$/);
+    if (m) return allGames.find(g => g.slug === m[1]) || null;
+    if (location.hash.startsWith('#game=')) {   // old links: /#game=Celeste
+        let name;
+        try { name = decodeURIComponent(location.hash.slice(6)); } catch { return null; }
+        return allGames.find(g => g.name === name) || null;
+    }
+    return undefined;
+}
+
+function openGameFromLocation() {
+    const game = gameFromLocation();
+    if (game === undefined) { if (modalGame) hideGameModal(); return; }
+    if (game === null) { history.replaceState(null, '', HOME_PATH + location.search); if (modalGame) hideGameModal(); return; }
+    if (location.hash.startsWith('#game=')) history.replaceState(null, '', gamePath(game) + location.search);
+    if (modalGame !== game) openGameModal(game);
 }
 
 async function copyGameLink(name) {
-    const url = location.origin + location.pathname + gameHash(name);
+    const game = allGames.find(g => g.name === name);
+    const url = location.origin + (game && gamePath(game) || HOME_PATH);
     try {
         await navigator.clipboard.writeText(url);
         showToast('Link copied. Paste it anywhere to open this game.');

@@ -8,6 +8,7 @@
 //   "Kingdom Hearts 2": { "search": "Kingdom Hearts II" }          RAWG calls it differently
 //   "Cursed Mario 64":  { "search": "Super Mario 64", "romhack": true }   platforms/genres of the base game, no score
 //   "ActRaiser":        { "platform": "SNES" }   RAWG only knows the Virtual Console re-release
+//   "Clique":           { "original": true }     made for Archipelago: tag "Archipelago Originals", no RAWG lookup
 //   "Some Fan Game":    { "skip": true }                             nothing on RAWG for this one
 // Mods and modpacks keep the score of their game; romhacks don't (they're a different game).
 
@@ -54,11 +55,11 @@ function nameHint(name) {
 }
 
 // RAWG genres are fine as they are, except a couple of names
-const GENRES = { 'Massively Multiplayer': 'MMO', 'Board Games': 'Board Game', 'Educational': null, 'Family': null, 'Indie': 'Indie' };
+const GENRES = { 'Massively Multiplayer': 'MMO', 'Board Games': 'Board Game', 'Educational': null, 'Family': null, 'Indie': 'Indie', 'Card': 'Card Game' };
 
 // Gameplay tags worth keeping from RAWG's (long, Steam-like) tag list
 const TAGS = {
-    'Roguelike': 'Roguelike', 'Rogue-like': 'Roguelike', 'Action Roguelike': 'Roguelike', 'Traditional Roguelike': 'Roguelike', 'Roguelite': 'Roguelite', 'Rogue-lite': 'Roguelite',
+    'Roguelike': 'Roguelike', 'Rogue-like': 'Roguelike', 'Action Roguelike': 'Roguelike', 'Traditional Roguelike': 'Roguelike', 'Roguelite': 'Roguelike', 'Rogue-lite': 'Roguelike',   // one tag for both
     'Metroidvania': 'Metroidvania', 'Souls-like': 'Souls-like', 'Open World': 'Open World', 'Sandbox': 'Sandbox',
     'Survival': 'Survival', 'Horror': 'Horror', 'Survival Horror': 'Horror', 'Rhythm': 'Rhythm', 'Music': 'Rhythm',
     'Turn-Based': 'Turn-Based', 'Turn-Based Combat': 'Turn-Based', 'Turn-based': 'Turn-Based', 'JRPG': 'JRPG',
@@ -134,7 +135,7 @@ async function steamMetascore(term) {
 
 async function lookup(name) {
     const o = OVERRIDES[name] || {};
-    if (o.skip) return { rawg: null, metascore: null, platforms: [], genres: [], tags: [] };
+    if (o.skip || o.original) return { rawg: null, metascore: null, platforms: [], genres: [], tags: [] };   // originals aren't on RAWG
     const term = o.search || clean(name);
     const info = await rawgLookup(term);
     if (info === undefined) return undefined;
@@ -156,6 +157,7 @@ function localTags(game) {
     const links = JSON.stringify([game.links, game.setupGuides, game.notes]);
     if (/recomp/i.test(game.name) || /recomp/i.test(links)) tags.push('Recompiled');
     if (OVERRIDES[game.name]?.romhack) tags.push('Romhack');
+    if (OVERRIDES[game.name]?.original) tags.push('Archipelago Originals');
     return tags;
 }
 
@@ -196,7 +198,7 @@ async function addGameInfo(games) {
     for (const g of games) {
         const c = cache[g.name] || {};
         if (c.metascore) g.metascore = c.metascore;
-        const platform = OVERRIDES[g.name]?.platform || nameHint(g.name) || mainPlatform(c.platforms || [], OVERRIDES[g.name]?.romhack);
+        const platform = OVERRIDES[g.name]?.platform || (OVERRIDES[g.name]?.original && 'PC') || nameHint(g.name) || mainPlatform(c.platforms || [], OVERRIDES[g.name]?.romhack);
         g.platforms = platform ? [platform] : [];
         g.genres = uniq((c.genres || []).map((n) => (n in GENRES ? GENRES[n] : n)));
         g.series = SERIES.find(([re]) => re.test(g.name))?.[1] || null;

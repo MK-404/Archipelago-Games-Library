@@ -275,8 +275,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:11:58.031Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:47.960Z"
  },
  "ANIMAL WELL": {
   "rawg": "animal-well",
@@ -364,8 +364,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:12:13.768Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:48.213Z"
  },
  "APQuest": {
   "rawg": null,
@@ -374,8 +374,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:12:16.295Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:48.464Z"
  },
  "ActRaiser": {
   "rawg": "actraiser",
@@ -907,8 +907,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:12:17.609Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:48.715Z"
  },
  "Archipelaballs": {
   "rawg": null,
@@ -917,8 +917,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:12:18.422Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:48.965Z"
  },
  "Archipelacode": {
   "rawg": null,
@@ -927,8 +927,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:12:19.469Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:49.215Z"
  },
  "Archipeladoku (Sudoku)": {
   "rawg": null,
@@ -937,8 +937,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:12:20.555Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:49.465Z"
  },
  "Ark: Survival Evolved": {
   "rawg": "ark-survival-evolved",
@@ -1201,8 +1201,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:12:34.073Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:49.716Z"
  },
  "Axiom Verge": {
   "rawg": "axiom-verge",
@@ -1255,8 +1255,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:12:43.224Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:49.966Z"
  },
  "Baba Is You": {
   "rawg": "baba-is-you",
@@ -1737,8 +1737,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:12:50.750Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:50.218Z"
  },
  "Bloodstained: Ritual of the Night": {
   "rawg": "bloodstained-ritual-of-the-night",
@@ -2358,8 +2358,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:13:10.944Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:50.468Z"
  },
  "Burger Shop": {
   "rawg": "burger-shop",
@@ -2528,8 +2528,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:13:28.925Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:50.719Z"
  },
  "Cash Cleaner Simulator": {
   "rawg": "cash-cleaner-simulator",
@@ -3241,8 +3241,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:13:47.428Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:50.969Z"
  },
  "ChecksMate (Chess)": {
   "rawg": null,
@@ -3251,8 +3251,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:13:48.285Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:51.220Z"
  },
  "Chests 'n' Keys": {
   "rawg": null,
@@ -3261,8 +3261,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:13:49.332Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:51.470Z"
  },
  "Chibi Robo! Plug into Adventure": {
   "rawg": "chibi-robo",
@@ -3604,19 +3604,14 @@
   "checked": "2026-12-05T21:13:58.940Z"
  },
  "Clique": {
-  "rawg": "clique",
-  "rawgName": "Clique",
+  "rawg": null,
   "metascore": null,
-  "platforms": [
-   "PC"
-  ],
+  "platforms": [],
   "genres": [],
-  "tags": [
-   "Clicker"
-  ],
+  "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:13:59.887Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:51.720Z"
  },
  "CloverPit": {
   "rawg": "cloverpit",
@@ -5764,8 +5759,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:15:17.821Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:51.971Z"
  },
  "Dracomino": {
   "rawg": null,
@@ -5774,8 +5769,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:15:20.050Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:52.221Z"
  },
  "Dragon Ball Z: Budokai 3": {
   "rawg": "dragon-ball-z-budokai-3",
@@ -6347,8 +6342,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:15:44.054Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:52.472Z"
  },
  "Empire Earth": {
   "rawg": "empire-earth",
@@ -7509,8 +7504,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:16:36.868Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:52.722Z"
  },
  "GLYPHS": {
   "rawg": "glyphs-2",
@@ -9594,8 +9589,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:17:51.070Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:52.972Z"
  },
  "Johnny Upgrade": {
   "rawg": null,
@@ -12826,8 +12821,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:19:59.794Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:53.223Z"
  },
  "NEO: The World Ends with You": {
   "rawg": "neo-the-world-ends-with-you",
@@ -13202,8 +13197,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:20:08.622Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:53.475Z"
  },
  "Nonopelagram": {
   "rawg": null,
@@ -13212,8 +13207,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:20:09.474Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:53.725Z"
  },
  "Nova Lands": {
   "rawg": "nova-lands",
@@ -14102,8 +14097,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "{\"skip\":true,\"platform\":\"PC\"}",
-  "checked": "2026-12-05T21:33:00.096Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:53.976Z"
  },
  "Paper Mario 64": {
   "rawg": "paper-mario",
@@ -15406,8 +15401,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:21:45.199Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:54.227Z"
  },
  "Portal 2": {
   "rawg": "portal-2",
@@ -17561,8 +17556,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:22:58.183Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:54.479Z"
  },
  "Secret of Evermore": {
   "rawg": "secret-of-evermore",
@@ -17962,8 +17957,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:23:14.098Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:54.730Z"
  },
  "Shining in the Darkness": {
   "rawg": null,
@@ -19722,8 +19717,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:24:33.512Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:54.980Z"
  },
  "Super Adventure Island II": {
   "rawg": "super-adventure-island-ii",
@@ -20231,8 +20226,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:24:52.733Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:55.231Z"
  },
  "System Shock 2": {
   "rawg": "system-shock-2",
@@ -22361,8 +22356,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:26:24.041Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:55.482Z"
  },
  "Ty The Tasmanian Tiger HD Remaster (PC)": {
   "rawg": null,
@@ -23565,8 +23560,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:27:13.076Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:55.732Z"
  },
  "We Love Katamari Reroll": {
   "rawg": null,
@@ -23732,8 +23727,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:27:19.588Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:55.983Z"
  },
  "Witchspring R": {
   "rawg": "witchspring-r",
@@ -23812,8 +23807,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:27:23.715Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:56.233Z"
  },
  "Wynncraft (Minecraft Server)": {
   "rawg": null,
@@ -23989,47 +23984,14 @@
   "checked": "2026-12-05T21:27:52.327Z"
  },
  "Yacht Dice": {
-  "rawg": "yacht-dice",
-  "rawgName": "Yacht Dice",
+  "rawg": null,
   "metascore": null,
-  "platforms": [
-   "PC"
-  ],
-  "genres": [
-   "Casual",
-   "Strategy",
-   "Indie",
-   "Simulation"
-  ],
-  "tags": [
-   "Singleplayer",
-   "Steam Achievements",
-   "Multiplayer",
-   "Full controller support",
-   "Steam Cloud",
-   "Co-op",
-   "Online Co-Op",
-   "Funny",
-   "Split Screen",
-   "stats",
-   "PvP",
-   "Colorful",
-   "3D",
-   "Physics",
-   "Turn-Based Strategy",
-   "Online PvP",
-   "Relaxing",
-   "Stylized",
-   "Turn-Based Tactics",
-   "Board Game",
-   "Remote Play Together",
-   "Shared/Split Screen Co-op",
-   "Shared/Split Screen PvP",
-   "tabletop"
-  ],
+  "platforms": [],
+  "genres": [],
+  "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:27:26.979Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:56.485Z"
  },
  "Yacht Dice Bliss": {
   "rawg": null,
@@ -24038,8 +24000,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:27:28.206Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:56.735Z"
  },
  "Yakuza | Like a Dragon Gaiden: The Man Who Erased His Name": {
   "rawg": null,
@@ -24531,8 +24493,8 @@
   "genres": [],
   "tags": [],
   "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:28:01.865Z"
+  "override": "{\"original\":true}",
+  "checked": "2026-12-05T22:46:56.986Z"
  },
  "Zork: Grand Inquisitor": {
   "rawg": "zork-grand-inquisitor",

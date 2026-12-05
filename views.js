@@ -2,7 +2,7 @@
 // Old links keep working: index.html is dropped from the address bar, tools.html redirects here.
 
 const VIEWS = {
-    games: { el: document.getElementById('view-games'), title: 'Archipelago Games Library – Full Game List' },
+    games: { el: document.getElementById('view-games'), title: 'Archipelago Game List – Every Supported Randomizer Game' },
     tools: { el: document.getElementById('view-tools'), title: 'Archipelago Tools, Meta & Hint Games' },
 };
 const navLinks = document.querySelectorAll('[data-view]');
@@ -17,7 +17,7 @@ const viewFromHash = () => (location.hash === '#tools' ? 'tools' : 'games');
 function show(name) {
     for (const [key, v] of Object.entries(VIEWS)) v.el.hidden = key !== name;
     navLinks.forEach((a) => a.classList.contains('nav-link') && a.classList.toggle('active', a.dataset.view === name));
-    document.title = VIEWS[name].title;
+    if (!document.getElementById('gameModal')?.classList.contains('active')) document.title = VIEWS[name].title;   // an open game keeps its own title
 }
 
 navLinks.forEach((a) => a.addEventListener('click', (e) => {
