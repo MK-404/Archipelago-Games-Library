@@ -5909,6 +5909,16 @@
   "override": "null",
   "checked": "2026-12-05T21:15:30.724Z"
  },
+ "Dressmaker": {
+  "rawg": null,
+  "metascore": null,
+  "platforms": [],
+  "genres": [],
+  "tags": [],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-06T01:32:00.505Z"
+ },
  "Duck Game": {
   "rawg": "duck-game",
   "rawgName": "Duck Game",
@@ -11726,6 +11736,52 @@
   "v": 2,
   "override": "null",
   "checked": "2026-12-05T21:19:29.184Z"
+ },
+ "Megabonk": {
+  "rawg": "megabonk",
+  "rawgName": "Megabonk",
+  "metascore": null,
+  "platforms": [
+   "PC",
+   "Linux"
+  ],
+  "genres": [
+   "Casual",
+   "Indie",
+   "Action"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Steam Achievements",
+   "Full controller support",
+   "Steam Cloud",
+   "Third Person",
+   "Steam Leaderboards",
+   "Survival",
+   "Pixel Graphics",
+   "Controller",
+   "Third-Person Shooter",
+   "stats",
+   "Retro",
+   "Hack and Slash",
+   "3D",
+   "Roguelike",
+   "Roguelite",
+   "Loot",
+   "Bullet Hell",
+   "Family Sharing",
+   "Score Attack",
+   "Action Roguelike",
+   "Old School",
+   "Stereo Sound",
+   "Surround Sound",
+   "Playable without Timed Input",
+   "Camera Comfort",
+   "Steam Timeline"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-06T01:32:03.440Z"
  },
  "Melatonin": {
   "rawg": "melatonin",
