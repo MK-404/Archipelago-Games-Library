@@ -7328,6 +7328,48 @@
   "override": "null",
   "checked": "2026-12-05T21:16:22.631Z"
  },
+ "Five Nights at Freddy’s: Security Breach": {
+  "rawg": "five-nights-at-freddys-security-breach",
+  "rawgName": "Five Nights at Freddy's: Security Breach",
+  "metascore": 64,
+  "platforms": [
+   "PC",
+   "PlayStation 5",
+   "Xbox One",
+   "PlayStation 4",
+   "Xbox Series S/X"
+  ],
+  "genres": [
+   "Indie",
+   "Adventure",
+   "Action"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Steam Achievements",
+   "Full controller support",
+   "Story Rich",
+   "First-Person",
+   "Horror",
+   "Exploration",
+   "Stealth",
+   "Action-Adventure",
+   "exclusive",
+   "Survival Horror",
+   "Family Friendly",
+   "3D",
+   "Colorful",
+   "Sexual Content",
+   "Multiple Endings",
+   "Robots",
+   "Cartoony",
+   "Thriller",
+   "Artificial Intelligence"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-07T21:31:26.975Z"
+ },
  "Flipwitch": {
   "rawg": null,
   "metascore": null,
@@ -8757,6 +8799,46 @@
   "v": 2,
   "override": "null",
   "checked": "2026-12-05T21:17:15.625Z"
+ },
+ "HoloCure - Save the Fans!": {
+  "rawg": "holocure-save-the-fans",
+  "rawgName": "HoloCure - Save the Fans!",
+  "metascore": null,
+  "platforms": [
+   "PC"
+  ],
+  "genres": [
+   "Casual",
+   "Indie",
+   "Adventure",
+   "Action"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Steam Achievements",
+   "Steam Cloud",
+   "2D",
+   "Partial Controller Support",
+   "Fantasy",
+   "Female Protagonist",
+   "Comedy",
+   "Pixel Graphics",
+   "Anime",
+   "Cute",
+   "Colorful",
+   "Roguelite",
+   "Base Building",
+   "Bullet Hell",
+   "Протагонистка",
+   "Top-Down Shooter",
+   "Score Attack",
+   "Action Roguelike",
+   "Fishing",
+   "Farming"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-07T21:31:30.834Z"
  },
  "Hololive Treasure Mountain": {
   "rawg": "hololive-treasure-mountain",
