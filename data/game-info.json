@@ -29,6 +29,16 @@
   "override": "null",
   "checked": "2026-12-05T21:11:49.331Z"
  },
+ ".hack//INFECTION": {
+  "rawg": null,
+  "metascore": null,
+  "platforms": [],
+  "genres": [],
+  "tags": [],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-10T02:37:14.387Z"
+ },
  "7 Days to Die": {
   "rawg": "7-days-to-die",
   "rawgName": "7 Days to Die",
@@ -4441,23 +4451,6 @@
   "override": "null",
   "checked": "2026-12-05T21:14:32.646Z"
  },
- "Cursed Mario 64": {
-  "rawg": "super-mario-64-1996",
-  "rawgName": "Super Mario 64",
-  "metascore": null,
-  "platforms": [
-   "Nintendo 64"
-  ],
-  "genres": [
-   "Platformer"
-  ],
-  "tags": [
-   "Singleplayer"
-  ],
-  "v": 2,
-  "override": "{\"search\":\"Super Mario 64\",\"romhack\":true}",
-  "checked": "2026-12-05T21:14:33.211Z"
- },
  "Cursed Words: The Word Game That Isn't": {
   "rawg": "cursed-words-the-word-game-that-isnt",
   "rawgName": "Cursed Words: The Word Game That Isn't",
@@ -7328,47 +7321,15 @@
   "override": "null",
   "checked": "2026-12-05T21:16:22.631Z"
  },
- "Five Nights at Freddy’s: Security Breach": {
-  "rawg": "five-nights-at-freddys-security-breach",
-  "rawgName": "Five Nights at Freddy's: Security Breach",
-  "metascore": 64,
-  "platforms": [
-   "PC",
-   "PlayStation 5",
-   "Xbox One",
-   "PlayStation 4",
-   "Xbox Series S/X"
-  ],
-  "genres": [
-   "Indie",
-   "Adventure",
-   "Action"
-  ],
-  "tags": [
-   "Singleplayer",
-   "Steam Achievements",
-   "Full controller support",
-   "Story Rich",
-   "First-Person",
-   "Horror",
-   "Exploration",
-   "Stealth",
-   "Action-Adventure",
-   "exclusive",
-   "Survival Horror",
-   "Family Friendly",
-   "3D",
-   "Colorful",
-   "Sexual Content",
-   "Multiple Endings",
-   "Robots",
-   "Cartoony",
-   "Thriller",
-   "Artificial Intelligence"
-  ],
+ "Five Nights at Freddy's Pentalogy": {
+  "rawg": null,
+  "metascore": null,
+  "platforms": [],
+  "genres": [],
+  "tags": [],
   "v": 2,
   "override": "null",
-  "checked": "2026-12-07T21:31:26.975Z"
+  "checked": "2026-12-10T02:37:15.610Z"
  },
  "Flipwitch": {
   "rawg": null,
@@ -10289,6 +10250,28 @@
   "v": 2,
   "override": "{\"platform\":\"SNES\"}",
   "checked": "2026-12-05T21:32:59.845Z"
+ },
+ "Kirby: Nightmare in Dream Land": {
+  "rawg": "kirby-nightmare-in-dream-land",
+  "rawgName": "Kirby: Nightmare in Dream Land",
+  "metascore": 81,
+  "platforms": [
+   "Game Boy Advance"
+  ],
+  "genres": [
+   "Platformer",
+   "Action"
+  ],
+  "tags": [
+   "Singleplayer",
+   "console",
+   "Dreams",
+   "NES",
+   "co-op multiplayer"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-10T02:37:16.175Z"
  },
  "LEGO Batman: The Video Game": {
   "rawg": null,
@@ -15165,6 +15148,16 @@
   "v": 2,
   "override": "null",
   "checked": "2026-12-05T21:21:28.858Z"
+ },
+ "Pokemon Black 2 and White 2": {
+  "rawg": null,
+  "metascore": null,
+  "platforms": [],
+  "genres": [],
+  "tags": [],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-10T02:37:17.203Z"
  },
  "Pokemon Emerald": {
   "rawg": "pokemon-ruby",
