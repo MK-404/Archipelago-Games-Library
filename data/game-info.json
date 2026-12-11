@@ -5311,31 +5311,15 @@
   "override": "null",
   "checked": "2026-12-05T21:14:52.784Z"
  },
- "Devil May Cry 3 (Special Edition)": {
-  "rawg": "devil-may-cry-3",
-  "rawgName": "Devil May Cry 3: Dante's Awakening",
-  "metascore": 78,
-  "platforms": [
-   "PC",
-   "Xbox 360",
-   "PlayStation 3",
-   "PlayStation 2"
-  ],
-  "genres": [
-   "Action"
-  ],
-  "tags": [
-   "Atmospheric",
-   "Action-Adventure",
-   "Beat 'em up",
-   "3rd-Person Perspective",
-   "Blood",
-   "Demons",
-   "slasher"
-  ],
+ "Devil May Cry 3": {
+  "rawg": null,
+  "metascore": null,
+  "platforms": [],
+  "genres": [],
+  "tags": [],
   "v": 2,
-  "override": "{\"search\":\"Devil May Cry 3: Dante's Awakening\"}",
-  "checked": "2026-12-05T21:14:53.607Z"
+  "override": "null",
+  "checked": "2026-12-11T10:00:25.850Z"
  },
  "Dicey Dungeons": {
   "rawg": "dicey-dungeons",
@@ -7114,43 +7098,6 @@
   "v": 2,
   "override": "{\"search\":\"Final Fantasy Tactics\",\"romhack\":true}",
   "checked": "2026-12-05T21:16:08.157Z"
- },
- "Final Fantasy VII": {
-  "rawg": "final-fantasy-vii-remake",
-  "rawgName": "Final Fantasy VII",
-  "metascore": 87,
-  "platforms": [
-   "PC",
-   "PlayStation 5",
-   "PlayStation 4"
-  ],
-  "genres": [
-   "Adventure",
-   "Action",
-   "RPG"
-  ],
-  "tags": [
-   "Singleplayer",
-   "Atmospheric",
-   "RPG",
-   "Story Rich",
-   "Sci-fi",
-   "Fantasy",
-   "Exploration",
-   "Action-Adventure",
-   "exclusive",
-   "Cinematic",
-   "Magic",
-   "JRPG",
-   "3rd-Person Perspective",
-   "Drama",
-   "Party-Based RPG",
-   "Role Playing Game",
-   "Jeu de rôle"
-  ],
-  "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:16:09.860Z"
  },
  "Final Fantasy X": {
   "rawg": "final-fantasy-10",
@@ -15311,24 +15258,15 @@
   "override": "{\"search\":\"Pokémon FireRed, LeafGreen\"}",
   "checked": "2026-12-05T21:21:32.074Z"
  },
- "Pokémon HeartGold & SoulSilver (TrueBlue)": {
-  "rawg": "pokemon-heartgold-version",
-  "rawgName": "Pokémon HeartGold, SoulSilver",
-  "metascore": 87,
-  "platforms": [
-   "Nintendo DS"
-  ],
-  "genres": [
-   "RPG"
-  ],
-  "tags": [
-   "exclusive",
-   "true exclusive",
-   "pokemon"
-  ],
+ "Pokémon HeartGold & SoulSilver": {
+  "rawg": null,
+  "metascore": null,
+  "platforms": [],
+  "genres": [],
+  "tags": [],
   "v": 2,
-  "override": "{\"search\":\"Pokémon HeartGold, SoulSilver\"}",
-  "checked": "2026-12-05T21:21:32.456Z"
+  "override": "null",
+  "checked": "2026-12-11T10:00:26.915Z"
  },
  "Pokémon Mystery Dungeon: Explorers of Sky": {
   "rawg": "pokemon-mystery-dungeon-explorers-of-sky",
