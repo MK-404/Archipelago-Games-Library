@@ -4171,6 +4171,25 @@
   "override": "null",
   "checked": "2026-12-05T21:14:17.438Z"
  },
+ "Crazy Taxi 3": {
+  "rawg": "crazy-taxi-3",
+  "rawgName": "Crazy Taxi 3",
+  "metascore": null,
+  "platforms": [
+   "PC"
+  ],
+  "genres": [
+   "Racing",
+   "Arcade"
+  ],
+  "tags": [
+   "Great Soundtrack",
+   "racing-driving"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-12T05:26:31.451Z"
+ },
  "Create": {
   "rawg": "create-3",
   "rawgName": "Create!!",
@@ -11794,6 +11813,46 @@
   "v": 2,
   "override": "null",
   "checked": "2026-12-06T01:32:03.440Z"
+ },
+ "Megabyte Punch": {
+  "rawg": "megabyte-punch",
+  "rawgName": "Megabyte Punch",
+  "metascore": 69,
+  "platforms": [
+   "PC",
+   "Nintendo Switch",
+   "macOS",
+   "Linux"
+  ],
+  "genres": [
+   "Indie",
+   "Adventure",
+   "Action"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Steam Achievements",
+   "Multiplayer",
+   "Full controller support",
+   "Steam Cloud",
+   "Co-op",
+   "cooperative",
+   "Split Screen",
+   "Local Co-Op",
+   "Controller",
+   "Local Multiplayer",
+   "stats",
+   "Character Customization",
+   "controller support",
+   "Beat 'em up",
+   "Robots",
+   "2.5D",
+   "4 Player Local",
+   "Mechs"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-12T05:26:32.552Z"
  },
  "Melatonin": {
   "rawg": "melatonin",
