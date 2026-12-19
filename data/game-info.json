@@ -10100,26 +10100,6 @@
   "override": "null",
   "checked": "2026-12-05T21:18:10.067Z"
  },
- "Kirby & The Amazing Mirror": {
-  "rawg": "kirby-the-amazing-mirror-2004",
-  "rawgName": "Kirby & the Amazing Mirror",
-  "metascore": 80,
-  "platforms": [
-   "Game Boy Advance"
-  ],
-  "genres": [
-   "Platformer",
-   "Action"
-  ],
-  "tags": [
-   "Singleplayer",
-   "Multiplayer",
-   "cooperative"
-  ],
-  "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:18:10.537Z"
- },
  "Kirby 64 - The Crystal Shards": {
   "rawg": "kirby-64-the-crystal-shards-2000",
   "rawgName": "Kirby 64: The Crystal Shards",
