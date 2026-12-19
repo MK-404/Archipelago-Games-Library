@@ -138,7 +138,25 @@ async function discordCallback(request, env) {
 }
 
 // ---------------------------------------------------------------- favorites / votes
+// Every page load asks for all the counts. Adding them up reads every row of votes and tag_votes,
+// and D1's free plan allows 5M rows read a day, so the result is kept in the one-row `snapshot` table:
+// a page load reads 1 row. A vote only marks it as changed; it's added up again on the next page load,
+// at most once every SNAPSHOT_SECONDS (so other people's votes show up within that time).
+const SNAPSHOT_SECONDS = 30;
+let memSnapshot = null, memSnapshotAt = 0;   // per worker instance, a few seconds
+
 async function votes(env, cors) {
+    if (!memSnapshot || Date.now() - memSnapshotAt > 5e3) {
+        const row = await env.DB.prepare('SELECT body, changed_at, built_at FROM snapshot WHERE id = 1').first();
+        const stale = !row || !row.body || (row.changed_at >= row.built_at && Date.now() - row.built_at > SNAPSHOT_SECONDS * 1e3);
+        memSnapshot = stale ? await buildSnapshot(env) : row.body;
+        memSnapshotAt = Date.now();
+    }
+    return new Response(memSnapshot, { status: 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+}
+
+async function buildSnapshot(env) {
+    const startedAt = Date.now();   // a vote saved while we add up has changed_at >= this, so it's picked up next time
     const [voteRows, tagRows] = await env.DB.batch([
         env.DB.prepare(`SELECT game, COUNT(*) AS n FROM votes WHERE ${NOT_BANNED} GROUP BY game`),
         env.DB.prepare(`SELECT game, tag, SUM(value) AS n FROM tag_votes WHERE ${NOT_BANNED} GROUP BY game, tag HAVING n != 0`),
@@ -146,8 +164,15 @@ async function votes(env, cors) {
     const counts = Object.fromEntries(voteRows.results.map((r) => [r.game, r.n]));
     const tags = {};
     for (const r of tagRows.results) (tags[r.game] ||= {})[r.tag] = r.n;
-    return json({ counts, tags }, 200, { ...cors, 'Cache-Control': 'no-store' });
+    const body = JSON.stringify({ counts, tags });
+    await env.DB.prepare('INSERT INTO snapshot (id, body, changed_at, built_at) VALUES (1, ?, 0, ?) ON CONFLICT (id) DO UPDATE SET body = excluded.body, built_at = excluded.built_at')
+        .bind(body, startedAt).run();
+    return body;
 }
+
+/** Call after anything that changes the public counts (thumbs, tag votes, bans) */
+const countsChanged = (env) => env.DB.prepare('INSERT INTO snapshot (id, body, changed_at, built_at) VALUES (1, \'\', ?, 0) ON CONFLICT (id) DO UPDATE SET changed_at = excluded.changed_at')
+    .bind(Date.now()).run();
 
 async function me(request, env, cors) {
     const user = await userFromRequest(request, env);
@@ -190,7 +215,10 @@ async function toggle(request, env, cors) {
     else await stmt.run();
 
     let count;
-    if (table === 'votes') count = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM votes WHERE game = ? AND ${NOT_BANNED}`).bind(game).first()).n;
+    if (table === 'votes') {
+        await countsChanged(env);
+        count = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM votes WHERE game = ? AND ${NOT_BANNED}`).bind(game).first()).n;
+    }
     return json({ ok: true, count }, 200, cors);
 }
 
@@ -223,6 +251,7 @@ async function tagVote(request, env, cors) {
         ? env.DB.prepare('DELETE FROM tag_votes WHERE user_id = ? AND game = ? AND tag = ?').bind(user, game, tag)
         : env.DB.prepare('INSERT INTO tag_votes (user_id, game, tag, value, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, game, tag) DO UPDATE SET value = excluded.value')
             .bind(user, game, tag, value, Date.now())).run();
+    await countsChanged(env);
     const { n } = await env.DB.prepare(`SELECT COALESCE(SUM(value), 0) AS n FROM tag_votes WHERE game = ? AND tag = ? AND ${NOT_BANNED}`).bind(game, tag).first();
     return json({ ok: true, score: n }, 200, cors);
 }
@@ -269,11 +298,13 @@ async function admin(request, env, cors) {
         case 'ban': {
             if (!id || isAdmin(env, id)) return json({ error: 'bad_request' }, 400, cors);
             await env.DB.prepare('INSERT OR REPLACE INTO banned (user_id, reason, created_at) VALUES (?, ?, ?)').bind(id, String(body.reason || '').slice(0, 200), Date.now()).run();
+            await countsChanged(env);
             return json({ ok: true }, 200, cors);
         }
         case 'unban': {
             if (!id) return json({ error: 'bad_request' }, 400, cors);
             await env.DB.prepare('DELETE FROM banned WHERE user_id = ?').bind(id).run();
+            await countsChanged(env);
             return json({ ok: true }, 200, cors);
         }
         case 'delete-tag-votes': {   // for good: all tag votes of one user, optionally only on one game
@@ -281,6 +312,7 @@ async function admin(request, env, cors) {
             const r = body.game
                 ? await env.DB.prepare('DELETE FROM tag_votes WHERE user_id = ? AND game = ?').bind(id, String(body.game)).run()
                 : await env.DB.prepare('DELETE FROM tag_votes WHERE user_id = ?').bind(id).run();
+            await countsChanged(env);
             return json({ ok: true, deleted: r.meta.changes }, 200, cors);
         }
         default: return json({ error: 'bad_request' }, 400, cors);

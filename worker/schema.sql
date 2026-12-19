@@ -56,3 +56,12 @@ CREATE TABLE IF NOT EXISTS users (
     display_name TEXT,
     updated_at   INTEGER NOT NULL
 );
+
+-- The public counts (/api/votes) already added up, so a page load reads 1 row instead of every vote.
+-- changed_at = last vote/ban; built_at = when `body` was added up. Rebuilt when changed_at >= built_at.
+CREATE TABLE IF NOT EXISTS snapshot (
+    id         INTEGER PRIMARY KEY CHECK (id = 1),
+    body       TEXT    NOT NULL,
+    changed_at INTEGER NOT NULL,
+    built_at   INTEGER NOT NULL
+);
