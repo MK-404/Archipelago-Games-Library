@@ -440,6 +440,9 @@ function handleGridClick(e) {
         toggleVote(game.name);
         return;
     }
+    // the card is a link to /games/<slug>/: Ctrl/Cmd/Shift-click opens it in a new tab as usual
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
     openGameModal(game);
 }
 
@@ -504,11 +507,13 @@ function openGameModal(game) {
     $('factPlatforms').textContent = (game.platforms || []).join(', ');
     $('rawgCredit').hidden = !game.metascore && !(game.platforms || []).length;
     renderModalTags();
+    $('modalSummary').hidden = !game.summary;
+    $('modalSummary').textContent = game.summary || '';
     // its own address: archipelagolibrary.com/games/celeste/ (back button closes the popup)
     const path = gamePath(game);
     if (path && location.pathname !== path) history.pushState({ gameModal: true }, '', path + location.search);
-    if (!listTitle) listTitle = document.title;
-    document.title = `${game.name} – Archipelago Games Library`;
+    document.title = gameTitle(game);
+    setCanonical(location.origin + (path || HOME_PATH));
     $('seoGame')?.remove();   // the text version for search engines isn't needed once the popup is open
 
     const downloads = renderLinkSection('modalLinksSection', 'modalLinks', game.links, true);
@@ -574,7 +579,8 @@ function closeModal() {
 function hideGameModal() {
     closeOverlay(gameModal);
     modalGame = null;
-    if (listTitle) { document.title = listTitle; listTitle = null; }
+    window.restoreViewTitle?.();
+    setCanonical(location.origin + HOME_PATH);
 }
 
 // =====================
@@ -939,7 +945,12 @@ async function voteTag(gameName, tag, value) {
 // <base href="/"> makes these work from any page: "/" and "/games/celeste/"
 const HOME_PATH = new URL('./', document.baseURI).pathname;
 const gamePath = (game) => game.slug ? new URL(`games/${game.slug}/`, document.baseURI).pathname : null;
-let listTitle = null;
+/** Same title as the game's own page (build/game-pages.js) */
+const gameTitle = (game) => game.seoTitle || `${game.name} – Archipelago Randomizer: Download & Setup`;
+function setCanonical(url) {
+    const link = document.querySelector('link[rel="canonical"]');
+    if (link) link.href = url;
+}
 
 /** The game the address points at: a game, null (a /games/ address that doesn't exist), or undefined (not a game address). */
 function gameFromLocation() {

@@ -17,8 +17,12 @@ const viewFromHash = () => (location.hash === '#tools' ? 'tools' : 'games');
 function show(name) {
     for (const [key, v] of Object.entries(VIEWS)) v.el.hidden = key !== name;
     navLinks.forEach((a) => a.classList.contains('nav-link') && a.classList.toggle('active', a.dataset.view === name));
-    if (!document.getElementById('gameModal')?.classList.contains('active')) document.title = VIEWS[name].title;   // an open game keeps its own title
+    // a game's own address (/games/celeste/) keeps the title its page came with; the popup sets the same one
+    const onGame = document.getElementById('gameModal')?.classList.contains('active') || /\/games\/[^/]+\/?$/.test(location.pathname);
+    if (!onGame) document.title = VIEWS[name].title;
 }
+// app.js calls this when the game popup closes
+window.restoreViewTitle = () => { document.title = VIEWS[viewFromHash()].title; };
 
 navLinks.forEach((a) => a.addEventListener('click', (e) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;   // new tab etc.: let the browser handle it

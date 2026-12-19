@@ -89,15 +89,15 @@ button { font: inherit; color: inherit; }
 .page-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: var(--space-52) 4px 22px; }
 .page-title .ribbon { margin-bottom: 16px; }
 .page-title h1 { margin: 0; font: 800 clamp(38px, 5.6vw, 68px)/.95 var(--font-display); letter-spacing: -.035em; color: var(--ink); }
-.page-intro { max-width: 560px; margin: 14px 0 0; font: 400 15.5px/1.5 var(--font-ui); color: var(--ink-2); }
-/* one line on wide screens, normal wrapping on narrow ones */
-@media (min-width: 1060px) { .page-intro { max-width: none; white-space: nowrap; } }
+.page-intro { max-width: 640px; margin: 14px 0 0; font: 400 15.5px/1.5 var(--font-ui); color: var(--ink-2); text-wrap: pretty; }
 /* plain A–Z list of names, filled in by the build (readable without JavaScript) */
 .name-index { max-width: var(--container); margin: 40px auto 0; padding: 0 var(--space-24); font: 400 13px/1.6 var(--font-ui); color: var(--ink-3); }
 .name-index summary { width: fit-content; cursor: pointer; font-weight: 600; color: var(--ink-2); }
 .name-index ul { margin: 12px 0 0; padding: 0; list-style: none; columns: 220px; column-gap: 24px; }
 .name-index li { break-inside: avoid; }
 .last-update { font: 400 13.5px/1.4 var(--font-ui); color: var(--ink-3); white-space: nowrap; }
+.sheet-link { color: var(--ink-2); text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .3); }
+.sheet-link:hover { color: var(--ink); text-decoration-color: currentColor; }
 .page-meta { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-8); }
 
 /* What's new — button under the title + modal (changelog.js) */
@@ -243,6 +243,11 @@ button { font: inherit; color: inherit; }
 .game-card:active { transform: scale(.985); }
 .game-card:focus-visible, .card-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .card-open { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; background: none; cursor: pointer; border-radius: inherit; }
+/* game cards: the name is a real link to /games/<slug>/, stretched over the whole card */
+.game-title .card-open { position: static; font: inherit; color: inherit; text-decoration: none; text-align: left; }
+.game-title .card-open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-card); }
+.game-title .card-open:focus-visible { outline: none; }
+.game-title .card-open:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 3px; }
 .game-cover-wrapper { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 3px 3px 0 0; background: var(--well); }
 .game-cover-wrapper::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--st, transparent); }
 .game-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -363,6 +368,7 @@ button { font: inherit; color: inherit; }
 .modal-status-row > span { height: 24px; font-size: 12.5px; padding: 0 9px; }
 .modal-status-row .new-badge { line-height: 24px; }
 .modal-status-row .adult-badge { margin-left: 0; line-height: 24px; }
+.modal-summary { grid-column: 1 / -1; margin: 0; font: 400 15px/1.55 var(--font-ui); color: var(--ink-2); text-wrap: pretty; }
 .modal-added { margin-left: 4px; font: 400 13px var(--font-ui); color: var(--ink-3); }
 .modal-body { display: grid; grid-template-columns: var(--poster) 1fr; gap: var(--space-24); padding: 20px var(--space-32) var(--space-32); }
 .modal-side { display: flex; flex-direction: column; gap: var(--space-14); }
@@ -538,6 +544,9 @@ button { font: inherit; color: inherit; }
   .get-ap-label { display: none; }
   .page-title { flex-direction: column; align-items: flex-start; gap: var(--space-8); margin: 28px 2px 16px; }
   .page-meta { flex-direction: row-reverse; align-items: center; gap: var(--space-12); }
+  .last-update { white-space: normal; }
+  #lastUpdate { white-space: nowrap; }
+  .page-meta .whats-new { flex: none; white-space: nowrap; }
   .controls { flex-wrap: wrap; }
   .search-box { flex-basis: 100%; }
   .select-box { flex: 1; }

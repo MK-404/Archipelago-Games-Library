@@ -107,14 +107,13 @@ export function gameCardHTML(game, o = {}) {
     : game.prStatus === 'Merged' ? `<span class="game-pr-status pr-merged">${ICONS.merged}Merged</span>` : '';
   const votes = (o.votes ?? 0);
   return `<article class="game-card ${cls}" data-name="${esc(game.name)}"${o.index != null ? ` data-index="${o.index}"` : ''}>
-  <button class="card-open" aria-label="Open ${esc(game.name)}"></button>
   <div class="game-cover-wrapper">
     <img class="game-cover" src="${esc(game.coverPath)}" alt="" loading="lazy" decoding="async">
     <div class="card-flags">${game.isNew ? '<span class="new-badge">New</span>' : ''}${game.isAdult ? '<span class="adult-badge">18+</span>' : ''}</div>
     ${o.showScore && game.metascore ? `<span class="metascore ${metascoreClass(game.metascore)}" title="Metascore">${game.metascore}</span>` : ''}
   </div>
   <div class="game-info">
-    <h3 class="game-title" title="${esc(game.name)}">${esc(game.name)}</h3>
+    <h3 class="game-title" title="${esc(game.name)}">${game.slug ? `<a class="card-open" href="games/${esc(game.slug)}/">${esc(game.name)}</a>` : `<button class="card-open" type="button">${esc(game.name)}</button>`}</h3>
     <div class="game-meta">
       <div class="game-meta-badges"><span class="game-status">${ICONS[icon]}${label}</span>${pr}</div>
       <div class="game-actions">

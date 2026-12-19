@@ -67,10 +67,10 @@
 
         <div id="view-games" class="view">
                 <div class="page-title">
-                    <div><span class="ribbon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><h1>Archipelago<br>Games Library</h1><p class="page-intro">Every game you can play in an Archipelago multiworld randomizer, with status, downloads and setup guides.</p></div>
+                    <div><span class="ribbon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><h1>Archipelago<br>Games Library</h1><p class="page-intro">Browse core Archipelago games and community APWorlds. Filter by platform and stability, then find downloads, setup guides and support for your next multiworld.</p></div>
                     <div class="page-meta">
                         <button id="whatsNewBtn" class="whats-new" type="button"><span class="whats-new-dot" aria-hidden="true"></span>What's new</button>
-                        <span id="lastUpdate" class="last-update"></span>
+                        <span class="last-update"><span id="lastUpdate"></span> · <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1iuzDTOAvdoNe8Ne8i461qGNucg5OuEoF-Ikqs8aUQZw" target="_blank" rel="noopener noreferrer">View the source spreadsheet</a></span>
                     </div>
                 </div>
                 <div class="controls">
@@ -226,7 +226,7 @@
                 <div class="modal-head">
                     <div class="modal-poster"><img id="modalPoster" src="" alt=""></div>
                     <div class="modal-heading">
-                        <h2 id="modalTitle" class="modal-title"></h2>
+                        <h1 id="modalTitle" class="modal-title"></h1>
                         <div class="modal-status-row" id="modalStatusRow">
                             <span id="modalStatus" class="modal-status"></span>
                             <span id="modalPrStatus" class="modal-pr-status"></span>
@@ -258,6 +258,7 @@
                         <p id="rawgCredit" class="rawg-credit" hidden>Metascore and platforms from <a href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a></p>
                     </aside>
                     <div class="modal-main">
+                        <p id="modalSummary" class="modal-summary" hidden></p>
                         <section id="modalLinksSection" class="modal-section" hidden><h3 class="modal-section-title"><span data-ico="download"></span>Downloads</h3><div id="modalLinks" class="modal-links"></div></section>
                         <section id="modalSetupSection" class="modal-section" hidden><h3 class="modal-section-title"><span data-ico="book"></span>Setup Guide</h3><div id="modalSetup" class="modal-links"></div></section>
                         <section id="modalSupportSection" class="modal-section" hidden><h3 class="modal-section-title"><span data-ico="chat"></span>Support</h3><div id="modalSupport" class="modal-links"></div></section>

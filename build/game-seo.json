@@ -1,0 +1,27 @@
+{
+  "_comment": "Hand-written title and summary for some game pages, by slug (the part after /games/). The summary is shown in the game's popup and used as the page description. Re-check when the game's setup changes.",
+  "archipeladoku-sudoku": {
+    "title": "Archipeladoku – Play Sudoku Online & Download the APWorld",
+    "summary": "Open the web client to play Sudoku in your Archipelago room. Solving rows, columns and blocks sends checks. If you're setting up the multiworld, download the APWorld and YAML template."
+  },
+  "wikipelago": {
+    "title": "Wikipelago – Web Client, Practice Mode & Archipelago Setup",
+    "summary": "Race from one Wikipedia article to another. Open the web client to join a public room or try Practice without a room. For LAN or VPN games, follow the local client guide."
+  },
+  "pikmin-2": {
+    "title": "Pikmin 2 Archipelago – GameCube Setup, Dolphin & PopTracker",
+    "summary": "Use the US GameCube version of Pikmin 2 with Dolphin. Get the APWorld, set up your YAML and follow the guide to open the .appik2 patch for your slot."
+  },
+  "shellipelago": {
+    "title": "Shellipelago – Play in Browser & Set Up Archipelago",
+    "summary": "Play Shellipelago on itch.io or download a build for your device. Press E to interact, M to open the map and Enter to access the text client."
+  },
+  "elden-ring": {
+    "title": "Elden Ring Archipelago – PC Randomizer, APWorld & DLC Options",
+    "summary": "The PC randomizer client includes the APWorld. Check the supported Steam version and match your YAML settings to the DLC you own before generating a multiworld."
+  },
+  "metroid-prime": {
+    "title": "Metroid Prime Archipelago – GameCube APWorld & Dolphin Setup",
+    "summary": "This integration supports the GameCube edition with Dolphin or PrimeHack. The Wii and Switch editions are unsupported. Get the APWorld and follow the patching guide for your game."
+  }
+}

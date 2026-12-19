@@ -34,6 +34,19 @@ function assignSlugs(games) {
 
 const pageUrl = (g) => `${SITE_URL}games/${g.slug}/`;
 
+// Hand-written title + summary for some games (build/game-seo.json, by slug). Kept out of the
+// spreadsheet so a sheet update doesn't wipe them. Copied onto the game, so the popup uses them too.
+const SEO_TEXTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'game-seo.json'), 'utf8'));
+function addSeoTexts(games) {
+    for (const g of games) {
+        const t = SEO_TEXTS[g.slug];
+        if (t?.title) g.seoTitle = t.title;
+        if (t?.summary) g.summary = t.summary;
+    }
+}
+/** Same formula as gameTitle() in app.js */
+const gameTitle = (g) => g.seoTitle || `${g.name} – Archipelago Randomizer: Download & Setup`;
+
 function linkList(title, section) {
     const links = (section?.links || []).filter((l) => l.url);
     if (!links.length) return '';
@@ -41,6 +54,7 @@ function linkList(title, section) {
 }
 
 function description(g) {
+    if (g.summary) return g.summary;
     const bits = [`${g.name} in Archipelago, the multiworld randomizer.`, `Status: ${g.stability || g.status || 'unknown'}${g.prStatus === 'Core' ? ', included in Archipelago (core)' : ''}.`];
     if (g.platforms?.length) bits.push(`Platform: ${g.platforms.join(', ')}.`);
     bits.push('Download links, setup guide and support channel.');
@@ -90,7 +104,7 @@ function writeGamePages(games, root, template) {
     const dir = path.join(root, 'games');
     fs.rmSync(dir, { recursive: true, force: true });
     for (const g of games) {
-        const title = `${g.name} – Archipelago Randomizer: Download & Setup`;
+        const title = gameTitle(g);
         const desc = description(g);
         let html = template;
         html = setMeta(html, /<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
@@ -112,4 +126,4 @@ function writeGamePages(games, root, template) {
     fs.writeFileSync(path.join(root, '404.html'), setMeta(template, /<link rel="canonical" href="[^"]*">/, '<meta name="robots" content="noindex">'));
 }
 
-module.exports = { assignSlugs, writeGamePages, pageUrl, slugify };
+module.exports = { assignSlugs, addSeoTexts, writeGamePages, pageUrl, slugify };

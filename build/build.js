@@ -5,7 +5,7 @@ const https = require('https');
 const http = require('http');
 const XLSX = require('xlsx');
 const { addGameInfo } = require('./game-info');
-const { assignSlugs, writeGamePages, pageUrl } = require('./game-pages');
+const { assignSlugs, addSeoTexts, writeGamePages, pageUrl } = require('./game-pages');
 
 // Local runs: read API keys from .env (gitignored). On GitHub they come from the repo secrets.
 try {
@@ -933,6 +933,7 @@ async function build() {
     console.log('\n=== Game Info (RAWG) ===\n');
     await addGameInfo(uniqueGames);
     assignSlugs(uniqueGames);   // games/<slug>/ addresses
+    addSeoTexts(uniqueGames);   // hand-written titles/summaries (build/game-seo.json)
 
     // === Save games JSON ===
     console.log('\n=== Saving Data ===\n');
