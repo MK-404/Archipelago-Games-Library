@@ -3185,6 +3185,16 @@
   "override": "null",
   "checked": "2026-12-05T21:13:45.078Z"
  },
+ "Celeste: Strawberry Jam": {
+  "rawg": null,
+  "metascore": null,
+  "platforms": [],
+  "genres": [],
+  "tags": [],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-22T01:59:31.855Z"
+ },
  "Chained Echoes": {
   "rawg": "chained-echoes",
   "rawgName": "Chained Echoes",
@@ -14202,6 +14212,46 @@
   "v": 2,
   "override": "null",
   "checked": "2026-12-05T21:20:58.500Z"
+ },
+ "PGA TOUR 2K23": {
+  "rawg": "pga-tour-2k23",
+  "rawgName": "PGA TOUR 2K23",
+  "metascore": null,
+  "platforms": [
+   "PC",
+   "PlayStation 5",
+   "Xbox One",
+   "PlayStation 4",
+   "Xbox Series S/X"
+  ],
+  "genres": [
+   "Simulation",
+   "Sports"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Steam Achievements",
+   "Multiplayer",
+   "Full controller support",
+   "RPG",
+   "Co-op",
+   "Third Person",
+   "Online Co-Op",
+   "Split Screen",
+   "Local Co-Op",
+   "Controller",
+   "Local Multiplayer",
+   "PvP",
+   "In-App Purchases",
+   "Online PvP",
+   "4 Player Local",
+   "Shared/Split Screen Co-op",
+   "Shared/Split Screen PvP",
+   "Golf"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-22T01:59:32.861Z"
  },
  "POOLS": {
   "rawg": "pools",
