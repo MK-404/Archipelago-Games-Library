@@ -702,17 +702,24 @@ async function loadVoteCounts() {
     }
 }
 
+// One retry; if the lists still can't be loaded, say so (empty stars would look like everything was lost)
 async function loadUserData() {
-    try {
-        const data = await api('/api/me');
-        userFavorites = data.favorites || [];
-        userVotes = data.votes || [];
-        userToPlay = data.toplay || [];
-        userPlayed = data.played || [];
-        myTagVotes = data.tagVotes || {};
-    } catch (e) {
-        console.warn('Failed to load user data:', e.message);
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            const data = await api('/api/me');
+            userFavorites = data.favorites || [];
+            userVotes = data.votes || [];
+            userToPlay = data.toplay || [];
+            userPlayed = data.played || [];
+            myTagVotes = data.tagVotes || {};
+            return;
+        } catch (e) {
+            console.warn('Failed to load user data:', e.message);
+            if (e.message === 'unauthorized') return;
+            if (attempt === 0) await new Promise(r => setTimeout(r, 1500));
+        }
     }
+    showToast(`Couldn't load your favorites and lists right now. They're still saved: reload the page in a moment.`, 7000);
 }
 
 // Update the card buttons for one game without re-rendering the grid
@@ -737,6 +744,26 @@ function updateCard(gameName) {
     syncModalActions();
 }
 
+// Saves one switch (favorite, to play, played, vote), with one retry. If it still fails, `undo` puts the
+// button back and the user is told, so nothing looks saved when it isn't.
+async function saveToggle(kind, gameName, on, undo) {
+    const body = JSON.stringify({ kind, game: gameName, on });
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return await api('/api/toggle', { method: 'POST', body });
+        } catch (e) {
+            if (e.message === 'unauthorized') return null;   // api() already logged out and asked to log in
+            if (attempt === 0) { await new Promise(r => setTimeout(r, 1200)); continue; }
+            console.warn(`Failed to save ${kind}:`, e.message);
+            undo();
+            handleSearch();
+            syncModalActions();
+            showToast(`Couldn't save that, please try again in a moment.`, 4500);
+            return null;
+        }
+    }
+}
+
 async function toggleFavorite(gameName) {
     if (!currentUser) return;
     const isFav = userFavorites.includes(gameName);
@@ -746,11 +773,7 @@ async function toggleFavorite(gameName) {
     else { updateCard(gameName); updateChipCounts(allGames.filter(g => showAdultContent || !isAfterDark(g))); }
     syncModalActions();
 
-    try {
-        await api('/api/toggle', { method: 'POST', body: JSON.stringify({ kind: 'favorite', game: gameName, on: !isFav }) });
-    } catch (e) {
-        console.warn('Failed to save favorite:', e.message);
-    }
+    await saveToggle('favorite', gameName, !isFav, () => { userFavorites = isFav ? [...userFavorites, gameName] : userFavorites.filter(n => n !== gameName); });
 }
 
 async function toggleToPlay(gameName) {
@@ -762,11 +785,7 @@ async function toggleToPlay(gameName) {
     else updateCard(gameName);
     syncModalActions();
 
-    try {
-        await api('/api/toggle', { method: 'POST', body: JSON.stringify({ kind: 'toplay', game: gameName, on: !isOn }) });
-    } catch (e) {
-        console.warn('Failed to save to-play:', e.message);
-    }
+    await saveToggle('toplay', gameName, !isOn, () => { userToPlay = isOn ? [...userToPlay, gameName] : userToPlay.filter(n => n !== gameName); });
 }
 
 async function toggleVote(gameName) {
@@ -781,17 +800,17 @@ async function toggleVote(gameName) {
     else updateCard(gameName);
     syncModalActions();
 
-    try {
-        const { count } = await api('/api/toggle', { method: 'POST', body: JSON.stringify({ kind: 'vote', game: gameName, on: !hasVoted }) });
-        if (typeof count === 'number' && count !== voteCounts[key]) { voteCounts[key] = count; updateCard(gameName); }
-    } catch (e) {
-        console.warn('Failed to save vote:', e.message);
-    }
+    const res = await saveToggle('vote', gameName, !hasVoted, () => {
+        userVotes = hasVoted ? [...userVotes, gameName] : userVotes.filter(n => n !== gameName);
+        voteCounts[key] = Math.max(0, (voteCounts[key] || 0) + (hasVoted ? 1 : -1));
+    });
+    if (typeof res?.count === 'number' && res.count !== voteCounts[key]) { voteCounts[key] = res.count; updateCard(gameName); }
 }
 
 async function togglePlayed(gameName) {
     if (!currentUser) return;
     const isOn = userPlayed.includes(gameName);
+    const toPlayBefore = userToPlay;
     userPlayed = isOn ? userPlayed.filter(n => n !== gameName) : [...userPlayed, gameName];
     // finished a game: it comes off the to-play list (the worker does the same)
     if (!isOn) userToPlay = userToPlay.filter(n => n !== gameName);
@@ -800,11 +819,10 @@ async function togglePlayed(gameName) {
     else { updateCard(gameName); updateChipCounts(allGames.filter(g => showAdultContent || !isAfterDark(g))); }
     syncModalActions();
 
-    try {
-        await api('/api/toggle', { method: 'POST', body: JSON.stringify({ kind: 'played', game: gameName, on: !isOn }) });
-    } catch (e) {
-        console.warn('Failed to save played:', e.message);
-    }
+    await saveToggle('played', gameName, !isOn, () => {
+        userPlayed = isOn ? [...userPlayed, gameName] : userPlayed.filter(n => n !== gameName);
+        userToPlay = toPlayBefore;
+    });
 }
 
 // =====================

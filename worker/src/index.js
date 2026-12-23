@@ -202,10 +202,14 @@ async function toggle(request, env, cors) {
     const table = Object.hasOwn(TABLES, body.kind) ? TABLES[body.kind] : null;
     const game = typeof body.game === 'string' ? body.game.trim() : '';
     if (!table || !game || game.length > MAX_GAME_LEN) return json({ error: 'bad_request' }, 400, cors);
-    const site = await siteVocabulary(env);
-    if (!site) return json({ error: 'try_later' }, 503, cors);
-    if (body.on && !site.games.has(game)) return json({ error: 'unknown_game' }, 400, cors);
-    if (table === 'votes' && body.on && await isBanned(env, user)) return json({ error: 'banned' }, 403, cors);
+    // only thumbs are public, so only they are checked against the site's game list (that means fetching and
+    // reading a 1.3 MB games.json, which can fail or be slow: private lists shouldn't depend on it)
+    if (table === 'votes' && body.on) {
+        const site = await siteVocabulary(env);
+        if (!site) return json({ error: 'try_later' }, 503, cors);
+        if (!site.games.has(game)) return json({ error: 'unknown_game' }, 400, cors);
+        if (await isBanned(env, user)) return json({ error: 'banned' }, 403, cors);
+    }
 
     const stmt = body.on
         ? env.DB.prepare(`INSERT OR IGNORE INTO ${table} (user_id, game, created_at) VALUES (?, ?, ?)`).bind(user, game, Date.now())

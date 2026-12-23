@@ -110,15 +110,6 @@ button { font: inherit; color: inherit; }
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   animation: wn-spin 3s linear infinite; }
 @keyframes wn-spin { to { --wn-angle: 360deg; } }
-/* 30 red arrows pointing at the button until it's pressed (changelog.js) */
-.wn-arrows { position: absolute; inset: 0 auto auto 0; width: 0; height: 0; z-index: 5; pointer-events: none; transition: opacity .35s; }
-.wn-arrows.gone { opacity: 0; }
-.wn-arrow { position: absolute; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
-  animation: wn-bob var(--bob) ease-in-out var(--delay) infinite alternate; }
-.wn-arrow-turn { width: 100%; height: 100%; transform: rotate(var(--rot)); animation: wn-wobble var(--wob) ease-in-out var(--delay) infinite alternate; }
-.wn-arrow svg { display: block; width: 100%; height: 100%; fill: #ff3b3b; stroke: #5a0d0d; stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
-@keyframes wn-bob { from { transform: translateY(-9px); } to { transform: translateY(9px); } }
-@keyframes wn-wobble { from { transform: rotate(calc(var(--rot) - 18deg)); } to { transform: rotate(calc(var(--rot) + 18deg)); } }
 .whats-new:hover { background: var(--glass-hover); color: var(--ink); }
 .whats-new-dot { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--hint); }
 .whats-new.has-new .whats-new-dot { display: block; }
@@ -591,7 +582,7 @@ button { font: inherit; color: inherit; }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
 @media (hover: none) { .game-card:hover { --ty: 0px; box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .whats-new::before, .tag-filter-btn::before, .tag-add-wrap::before, .tags-arrow, .tag-add-wrap, .wn-arrow, .wn-arrow-turn { animation: none; }
+  .whats-new::before, .tag-filter-btn::before, .tag-add-wrap::before, .tags-arrow, .tag-add-wrap { animation: none; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .game-card { transform: none !important; }
   #bgOverlay { background: color-mix(in oklab, var(--bg-primary) 60%, transparent); }
