@@ -3450,26 +3450,6 @@
   "override": "{\"search\":\"Chrono Trigger\",\"romhack\":true}",
   "checked": "2026-12-05T21:13:54.295Z"
  },
- "Citadel (Luanti)": {
-  "rawg": "citadel",
-  "rawgName": "Citadel",
-  "metascore": null,
-  "platforms": [
-   "PC"
-  ],
-  "genres": [
-   "Indie",
-   "Action"
-  ],
-  "tags": [
-   "Multiplayer",
-   "Full controller support",
-   "Co-op"
-  ],
-  "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:13:55.418Z"
- },
  "Civilization IV": {
   "rawg": "civilization-iv",
   "rawgName": "Civilization IV",
@@ -5894,16 +5874,6 @@
   "v": 2,
   "override": "null",
   "checked": "2026-12-05T21:15:26.872Z"
- },
- "Dream Dazia": {
-  "rawg": null,
-  "metascore": null,
-  "platforms": [],
-  "genres": [],
-  "tags": [],
-  "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:15:28.562Z"
  },
  "Drehmal APOTHEOSIS (Minecraft Map)": {
   "rawg": null,
@@ -14923,16 +14893,6 @@
   "override": "null",
   "checked": "2026-12-05T21:21:14.888Z"
  },
- "Piranesi Restoration Project (Luanti)": {
-  "rawg": null,
-  "metascore": null,
-  "platforms": [],
-  "genres": [],
-  "tags": [],
-  "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:21:20.750Z"
- },
  "PixelDraw": {
   "rawg": "pixeldraw",
   "rawgName": "PixelDraw",
@@ -16048,25 +16008,6 @@
   "v": 2,
   "override": "null",
   "checked": "2026-12-05T21:22:03.211Z"
- },
- "Quest 64 (Recomp)": {
-  "rawg": "quest-64",
-  "rawgName": "Quest 64",
-  "metascore": null,
-  "platforms": [
-   "Nintendo 64"
-  ],
-  "genres": [
-   "RPG"
-  ],
-  "tags": [
-   "Singleplayer",
-   "exclusive",
-   "true exclusive"
-  ],
-  "v": 2,
-  "override": "null",
-  "checked": "2026-12-05T21:22:04.119Z"
  },
  "R.E.P.O": {
   "rawg": "repo-2",
