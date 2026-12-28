@@ -107,6 +107,7 @@ function writeGamePages(games, root, template) {
         const title = gameTitle(g);
         const desc = description(g);
         let html = template;
+        html = setMeta(html, /\s*<script type="application\/ld\+json" id="siteLd">[^<]*<\/script>/, '');   // the home's own image/data, not the game's
         html = setMeta(html, /<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
         html = setMeta(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`);
         html = setMeta(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${pageUrl(g)}">`
