@@ -7071,6 +7071,24 @@
   "override": "{\"platform\":\"SNES\"}",
   "checked": "2026-12-05T21:32:52.519Z"
  },
+ "Final Fantasy Resonance": {
+  "rawg": "final-fantasy-resonance",
+  "rawgName": "Final Fantasy Resonance",
+  "metascore": null,
+  "platforms": [
+   "PC",
+   "PlayStation 5",
+   "Xbox Series S/X",
+   "Nintendo Switch"
+  ],
+  "genres": [
+   "RPG"
+  ],
+  "tags": [],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-28T18:44:21.888Z"
+ },
  "Final Fantasy Tactics A2: Grimoire of the Rift": {
   "rawg": "final-fantasy-tactics-a2-grimoire-of-the-rift",
   "rawgName": "Final Fantasy Tactics A2: Grimoire of the Rift",
