@@ -10360,6 +10360,53 @@
   "override": "{\"search\":\"LEGO Star Wars III - The Clone Wars\"}",
   "checked": "2026-12-05T21:18:25.460Z"
  },
+ "La-Mulana": {
+  "rawg": "la-mulana",
+  "rawgName": "La-Mulana",
+  "metascore": 80,
+  "platforms": [
+   "PC",
+   "PlayStation 4",
+   "Xbox One",
+   "Nintendo Switch",
+   "macOS",
+   "Linux",
+   "Wii"
+  ],
+  "genres": [
+   "Indie",
+   "Platformer",
+   "Adventure",
+   "Action"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Steam Achievements",
+   "Full controller support",
+   "Steam Cloud",
+   "steam-trading-cards",
+   "Great Soundtrack",
+   "RPG",
+   "2D",
+   "Exploration",
+   "Difficult",
+   "Classic",
+   "Action-Adventure",
+   "Pixel Graphics",
+   "Controller",
+   "Retro",
+   "controller support",
+   "Side Scroller",
+   "Metroidvania",
+   "overlay",
+   "Remake",
+   "Puzzle-Platformer",
+   "Ninja"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-29T22:02:59.093Z"
+ },
  "La-Mulana 2": {
   "rawg": "la-mulana-2",
   "rawgName": "La-Mulana 2",
@@ -11530,6 +11577,38 @@
   "v": 2,
   "override": "null",
   "checked": "2026-12-05T21:19:07.988Z"
+ },
+ "Mega Man 11": {
+  "rawg": "mega-man-11",
+  "rawgName": "Mega Man 11",
+  "metascore": 80,
+  "platforms": [
+   "PC",
+   "Xbox One",
+   "PlayStation 4",
+   "Nintendo Switch"
+  ],
+  "genres": [
+   "Platformer",
+   "Action"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Steam Achievements",
+   "Full controller support",
+   "Steam Cloud",
+   "Great Soundtrack",
+   "2D",
+   "Difficult",
+   "Steam Leaderboards",
+   "Classic",
+   "Side Scroller",
+   "Robots",
+   "2.5D"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-29T22:03:00.000Z"
  },
  "Mega Man 2": {
   "rawg": null,
@@ -23919,6 +23998,31 @@
   "v": 2,
   "override": "{\"original\":true}",
   "checked": "2026-12-05T22:46:55.983Z"
+ },
+ "Wild Arms": {
+  "rawg": "wild-arms",
+  "rawgName": "Wild Arms",
+  "metascore": null,
+  "platforms": [
+   "PlayStation"
+  ],
+  "genres": [
+   "RPG"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Multiplayer",
+   "Controller",
+   "combat",
+   "console",
+   "Monsters",
+   "Traps",
+   "memory",
+   "versus"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-29T22:03:01.054Z"
  },
  "Witchspring R": {
   "rawg": "witchspring-r",
