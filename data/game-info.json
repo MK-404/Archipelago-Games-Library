@@ -3077,6 +3077,28 @@
   "override": "null",
   "checked": "2026-12-05T21:13:42.843Z"
  },
+ "Cel Damage": {
+  "rawg": "cel-damage",
+  "rawgName": "Cel Damage",
+  "metascore": 60,
+  "platforms": [
+   "Xbox",
+   "PlayStation 2",
+   "GameCube"
+  ],
+  "genres": [
+   "Racing",
+   "Simulation",
+   "Fighting"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Multiplayer"
+  ],
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-30T21:53:29.882Z"
+ },
  "Celeste": {
   "rawg": "celeste",
   "rawgName": "Celeste",
@@ -24023,6 +24045,96 @@
   "v": 2,
   "override": "null",
   "checked": "2026-12-29T22:03:01.054Z"
+ },
+ "Wildfrost (Fuko13)": {
+  "rawg": "wildfrost",
+  "rawgName": "Wildfrost",
+  "metascore": 80,
+  "platforms": [
+   "PC",
+   "Nintendo Switch"
+  ],
+  "genres": [
+   "Card",
+   "Strategy",
+   "Adventure",
+   "Indie"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Steam Achievements",
+   "Full controller support",
+   "Steam Cloud",
+   "Fantasy",
+   "Difficult",
+   "Controller",
+   "Turn-Based",
+   "Replay Value",
+   "Colorful",
+   "Roguelike",
+   "Turn-Based Strategy",
+   "Roguelite",
+   "Dungeon Crawler",
+   "Base Building",
+   "Procedural Generation",
+   "Turn-Based Tactics",
+   "Perma Death",
+   "Card Game",
+   "Mouse only",
+   "deckbuilding",
+   "Card Battler",
+   "Roguelike Deckbuilder",
+   "Deck Building"
+  ],
+  "metascoreFrom": "steam",
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-30T21:53:30.982Z"
+ },
+ "Wildfrost (KDev)": {
+  "rawg": "wildfrost",
+  "rawgName": "Wildfrost",
+  "metascore": 80,
+  "platforms": [
+   "PC",
+   "Nintendo Switch"
+  ],
+  "genres": [
+   "Card",
+   "Strategy",
+   "Adventure",
+   "Indie"
+  ],
+  "tags": [
+   "Singleplayer",
+   "Steam Achievements",
+   "Full controller support",
+   "Steam Cloud",
+   "Fantasy",
+   "Difficult",
+   "Controller",
+   "Turn-Based",
+   "Replay Value",
+   "Colorful",
+   "Roguelike",
+   "Turn-Based Strategy",
+   "Roguelite",
+   "Dungeon Crawler",
+   "Base Building",
+   "Procedural Generation",
+   "Turn-Based Tactics",
+   "Perma Death",
+   "Card Game",
+   "Mouse only",
+   "deckbuilding",
+   "Card Battler",
+   "Roguelike Deckbuilder",
+   "Deck Building"
+  ],
+  "metascoreFrom": "steam",
+  "v": 2,
+  "override": "null",
+  "checked": "2026-12-30T21:53:31.911Z"
  },
  "Witchspring R": {
   "rawg": "witchspring-r",
